@@ -23,8 +23,6 @@ export default function PrivacidadPage() {
 
         <article className="bg-paper px-4 py-14 sm:px-6 lg:px-10 lg:py-20">
           <div className="mx-auto max-w-3xl space-y-10 text-lg leading-relaxed text-ink/85 [&_h2]:titulo-cond [&_h2]:mb-3 [&_h2]:text-[2rem] [&_h2]:text-forest [&_h2]:uppercase">
-            <Missing label="revisión legal de este texto antes de publicar" block />
-
             <section>
               <h2>Responsable</h2>
               <p>

@@ -341,7 +341,12 @@ function Detalle({ eq }: { eq: Equipamiento }) {
           <p className="tabular font-cond text-[2rem] leading-none font-light">{precioFlyer(eq.precio)}</p>
         )}
       </div>
-      <div className="mt-5 text-ink/80">{isPending(eq.descripcion) ? <Missing label={eq.descripcion} compact short="descripción" /> : <p>{eq.descripcion}</p>}</div>
+      {/* La descripción de una línea todavía no llegó: el renglón no se muestra hasta que esté (sin cartel rojo, pedido de Nico del 30/11) */}
+      {!isPending(eq.descripcion) && (
+        <div className="mt-5 text-ink/80">
+          <p>{eq.descripcion}</p>
+        </div>
+      )}
       <Incluye eq={eq} className="mt-5" />
     </div>
   );

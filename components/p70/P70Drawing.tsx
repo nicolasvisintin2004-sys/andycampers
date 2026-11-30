@@ -1,9 +1,10 @@
 /**
- * Croquis del P70: la captura del modelo 3D que pasó Andrés (16/11), con su fondo,
- * las cotas (largo, alto y ancho, en perspectiva) y los puntos de las piezas clave. Sin textos al lado
- * de las líneas: Andrés (14/11) dice que no se llegan a leer; la info está en los
- * botones de abajo. Coordenadas = píxeles de la imagen (1222 × 740); en el lienzo la imagen
- * baja ARRIBA px y el resto tiene el mismo fondo, para que entren las cotas.
+ * Croquis del P70: el Cima completo, el mismo modelo 3D de los giros del selector, visto desde el ángulo
+ * de la captura que había pasado Andrés el 16/11 (pedido del 30/11), con las cotas (largo, alto y ancho,
+ * en perspectiva) y los puntos de las piezas clave. Sin textos al lado de las líneas: Andrés (14/11) dice
+ * que no se llegan a leer; la info está en los botones de abajo. Coordenadas = píxeles de aquella captura
+ * (1222 × 740); la imagen nueva ocupa todo el lienzo (ARRIBA px más arriba y abajo), con fondo transparente.
+ * Se regenera con: node entregas/22-11/giro/fuente/render.mjs croquis --nivel=3 --dir=entregas/30-11/croquis
  */
 
 export interface Hotspot {
@@ -84,8 +85,8 @@ export const hotspots: Hotspot[] = [
   },
 ];
 
-/** La imagen; el lienzo la deja ARRIBA px más abajo para que entre la cota del ancho arriba del camper. */
-const IMG = { src: "/media/p70/croquis-p70-3d.webp", w: 1222, h: 740, fondo: "#2e333f" };
+/** El sistema de coordenadas (w × h) baja ARRIBA px en el lienzo; la imagen ocupa el lienzo entero. */
+const IMG = { src: "/media/p70/croquis-p70-cima.webp", w: 1222, h: 740, fondo: "#2e333f" };
 const ARRIBA = 135;
 const LIENZO_H = ARRIBA + 875;
 
@@ -94,9 +95,17 @@ type Pt = readonly [number, number];
  * Cotas en perspectiva real (Andrés, 27/11), en píxeles de la imagen: puntos 3D del camper proyectados con
  * la cámara que se resolvió para esta captura (entregas/22-11/giro/fuente/medidas.json). Ejes: X hacia atrás
  * desde el eje, Y arriba desde el piso, Z hacia el costado que se ve.
- * - Largo: por el piso, 1,40 m afuera del costado, de la punta del acople (-3,24) a la cola (0,93).
+ * - Largo: por el piso, 1,40 m afuera del eje, de la punta del acople (-3,24) a la cola (0,93). Sus proyecciones
+ *   van por el piso, a lo ancho (pedido del 30/11: antes la de adelante bajaba en diagonal desde el acople y no
+ *   quedaba paralela a la de atrás): salen de abajo del acople y de abajo de la cola. El acople está a 0,56 m del
+ *   piso: una punteada vertical lo baja hasta donde arranca su proyección.
  * - Alto: vertical desde la punta de atrás del largo hasta 2,10 m: las dos cotas casi se tocan.
- * - Ancho: arriba del techo (2,45 m), 0,30 m detrás del eje (Andrés, 27/11: más atrás), paralela a sus líneas, de -1,08 a 1,08 (2,16 m).
+ * - Ancho: en la cola (0,93), a la altura de la punta de arriba del alto (2,10 m), sobre la recta que va a lo ancho
+ *   y llega a esa punta. Las flechas no pueden asomar afuera del techo (Nico eligió esta variante el 30/11, entre
+ *   dos que le mostré): la de la derecha termina sobre el toldo, sin llegar a su final, y la de la izquierda arriba
+ *   de donde termina la funda negra del otro lado, con una punteada corta que baja hasta ella. Estas dos puntas
+ *   están puestas a ojo sobre la imagen, no salen de proyectar un punto del modelo. La punteada larga sigue la
+ *   misma recta hasta la punta del alto.
  */
 const COTAS: { de: Pt; a: Pt; texto: string; dy: string; guias?: [Pt, Pt][] }[] = [
   {
@@ -105,17 +114,28 @@ const COTAS: { de: Pt; a: Pt; texto: string; dy: string; guias?: [Pt, Pt][] }[] 
     texto: "4 m",
     dy: "1.15em",
     guias: [
-      [[49.6, 570.3], [236.3, 790.9]],
-      [[1071.8, 609.0], [1160.8, 642.0]],
+      [[45.8, 563.2], [51.0, 708.0]],
+      [[51.0, 708.0], [236.3, 790.9]],
+      [[1064.2, 606.2], [1160.8, 642.0]],
     ],
   },
-  { de: [1160.95, 631.6], a: [1168.5, 114.6], texto: "2,10 m", dy: "0.9em", guias: [[[1078.4, 87.7], [1168.5, 114.6]]] },
-  { de: [684.7, -60.8], a: [987.6, 28.3], texto: "2,16 m", dy: "-0.5em" },
+  { de: [1160.95, 631.6], a: [1168.5, 114.6], texto: "2,10 m", dy: "0.9em" },
+  {
+    de: [775.0, -3.0],
+    a: [1025.0, 71.7],
+    texto: "2,16 m",
+    dy: "-0.5em",
+    guias: [
+      [[775.0, -3.0], [774.6, 24.0]],
+      [[1025.0, 71.7], [1168.5, 114.6]],
+    ],
+  },
 ];
 
 function Cota({ de, a, texto, dy, guias = [], trazo, relleno }: (typeof COTAS)[number] & { trazo: string; relleno: string }) {
-  const largo = Math.hypot(a[0] - de[0], a[1] - de[1]);
-  const grados = (Math.atan2(a[1] - de[1], a[0] - de[0]) * 180) / Math.PI;
+  // Redondeados: Node y el navegador pueden diferir en el último decimal, y React avisa que el HTML no coincide (#418)
+  const largo = Number(Math.hypot(a[0] - de[0], a[1] - de[1]).toFixed(2));
+  const grados = Number(((Math.atan2(a[1] - de[1], a[0] - de[0]) * 180) / Math.PI).toFixed(3));
   return (
     <g>
       {guias.map(([p, q], i) => (
@@ -158,7 +178,7 @@ export function P70Drawing({
 
       <rect width={IMG.w} height={LIENZO_H} fill={IMG.fondo} />
       <g transform={`translate(0 ${ARRIBA})`}>
-        <image href={IMG.src} width={IMG.w} height={IMG.h} />
+        <image href={IMG.src} y={-ARRIBA} width={IMG.w} height={LIENZO_H} />
 
         {/* Cotas: largo 4 m, alto 2,10 m y ancho 2,16 m (Andrés, 27/11). En el celu el croquis se ve chico: van más grandes. */}
         <g fontFamily="var(--font-jetbrains), monospace" fontWeight="600" fill={line} className="text-[46px] sm:text-[26px]">

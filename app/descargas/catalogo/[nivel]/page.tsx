@@ -53,9 +53,14 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
         <img src={posterUrl(e.n, inicial.color)} alt="" className="h-full w-full origin-[50%_62%] scale-[1.4] object-cover" />
       </div>
 
-      <div className="px-8 pt-5">
-        <div className="text-[1.05rem] text-ink/85">{isPending(e.descripcion) ? <Missing label={e.descripcion} /> : <p>{e.descripcion}</p>}</div>
-      </div>
+      {/* La descripción de una línea todavía no llegó: el renglón no sale en el catálogo hasta que esté (sin cartel rojo, pedido de Nico del 30/11) */}
+      {!isPending(e.descripcion) && (
+        <div className="px-8 pt-5">
+          <div className="text-[1.05rem] text-ink/85">
+            <p>{e.descripcion}</p>
+          </div>
+        </div>
+      )}
 
       <div className="px-8 pt-5">
         <p className="font-cond text-[1.2rem] font-semibold text-forest uppercase">

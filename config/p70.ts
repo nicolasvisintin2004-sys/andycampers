@@ -144,18 +144,20 @@ export interface ColorP70 {
   nombre: Maybe<string>;
   /** Color de la muestra. */
   hex: Maybe<string>;
-  /** Solo mientras `hex` esté pendiente: muestra provisoria y color de los videos demo. */
+  /** Solo mientras `hex` esté pendiente: muestra provisoria. Es el mismo tono que lleva el giro 3D de ese color. */
   hexDemo: string;
 }
 
 export const colores: ColorP70[] = [
-  // Nombres y orden de Andrés (13/11). Los códigos exactos todavía no los pasó: se usa el tono provisorio.
+  // Nombres y orden de Andrés (13/11). Los códigos exactos todavía no los pasó: se usa el tono provisorio,
+  // que desde el 30/11 es el de los giros 3D: naranja y amarillo medidos en las fotos reales, verde el
+  // esmeralda de las fotos del 19/11, azul y blanco elegidos (no hay foto).
   // El id no cambia aunque cambie el orden: lo usan los videos y los links compartidos.
-  { id: "c1", nombre: "Naranja Misiones", hex: falta("código del color Naranja Misiones"), hexDemo: "#e4572e" },
-  { id: "c2", nombre: "Verde Entre Ríos", hex: falta("código del color Verde Entre Ríos"), hexDemo: "#4f8a5b" },
-  { id: "c3", nombre: "Amarillo Santa Fe", hex: falta("código del color Amarillo Santa Fe"), hexDemo: "#d9a62e" },
-  { id: "c5", nombre: "Azul Antártico", hex: falta("código del color Azul Antártico"), hexDemo: "#3f6e8c" },
-  { id: "c4", nombre: "Blanco Bariloche", hex: falta("código del color Blanco Bariloche"), hexDemo: "#c9c4ba" },
+  { id: "c1", nombre: "Naranja Misiones", hex: falta("código del color Naranja Misiones"), hexDemo: "#e2480f" },
+  { id: "c2", nombre: "Verde Entre Ríos", hex: falta("código del color Verde Entre Ríos"), hexDemo: "#097360" },
+  { id: "c3", nombre: "Amarillo Santa Fe", hex: falta("código del color Amarillo Santa Fe"), hexDemo: "#d99a14" },
+  { id: "c5", nombre: "Azul Antártico", hex: falta("código del color Azul Antártico"), hexDemo: "#1f6fb4" },
+  { id: "c4", nombre: "Blanco Bariloche", hex: falta("código del color Blanco Bariloche"), hexDemo: "#f0efea" },
 ];
 
 /** Combinación con la que arranca el selector (sin link compartido). Arranca en verde, el color de la marca. */
@@ -172,7 +174,7 @@ export const videoSelector = {
    * reemplazan los archivos con los mismos nombres, si no los navegadores siguen
    * mostrando los viejos que tienen guardados.
    */
-  version: 5,
+  version: 6,
   /** Duración de TODOS los videos, en segundos (deben ser iguales). Más largo = gira más lento. */
   duracion: 14,
   /**
@@ -196,9 +198,9 @@ export const videoSelector = {
   pedestal: { rx: 0.285, frente: 0.177, fondo: 0.116 },
   /**
    * `true` mientras se usen los videos generados por scripts/generate-placeholder-videos.
-   * Ya no llevan cartel (Andrés no quiere verlo): sirve para acordarse de reemplazarlos por los renders reales.
+   * Desde el 30/11 son los giros del modelo 3D del P70 (Rumbo, Terra y Cima en los 5 colores), que Andrés aprobó.
    */
-  sonDemo: true,
+  sonDemo: false,
 } as const;
 
 export const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "/media").replace(/\/$/, "");
