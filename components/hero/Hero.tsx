@@ -91,10 +91,11 @@ export function Hero() {
           {/* La diagonal y la letra de Rumbo / Terra / Cima con las puntas redondeadas (22/11), un 15% más grande y
               con contorno para que se lea como botón (25/11), gris y "Elegí tu P70" (27/11). El ancho sale de la
               grilla de Niveles (Selector.tsx). El margen izquierdo deja la punta de abajo alineada con el texto y
-              las fotos: medio alto × tan(12°). */}
+              las fotos: medio alto × tan(12°). En el celu, un 11% más ancho hacia la derecha y con el texto corrido, para
+              que quede más crema entre la diagonal y la E (Nico, 01/12). */}
           <a
             href="#armalo"
-            className="group ml-[5.87px] inline-flex h-[3.45rem] w-[calc((min(100vw,36rem)-3.5rem)/3*1.15)] -skew-x-12 items-center justify-center rounded-[10px] border-2 border-[#464b51] bg-durazno font-semibold text-forest-deep transition-colors hover:bg-white sm:w-[calc((min(100vw,36rem)-4rem)/3*1.15)] lg:ml-[6.38px] lg:h-[3.75rem] lg:w-[calc((36rem-2.5rem)/3*1.15)]"
+            className="group ml-[5.87px] inline-flex h-[3.45rem] w-[calc((min(100vw,36rem)-3.5rem)/3*1.28)] -skew-x-12 pl-1.5 sm:pl-0 items-center justify-center rounded-[10px] border-2 border-[#464b51] bg-durazno font-semibold text-forest-deep transition-colors hover:bg-white sm:w-[calc((min(100vw,36rem)-4rem)/3*1.15)] lg:ml-[6.38px] lg:h-[3.75rem] lg:w-[calc((36rem-2.5rem)/3*1.15)]"
           >
             <span className="inline-flex skew-x-12 items-center gap-[3px] font-cond text-[length:min(1.17rem,4.6vw)] whitespace-nowrap uppercase sm:gap-2 lg:text-[1.3rem]">
               <span>
@@ -103,7 +104,7 @@ export function Hero() {
               <IconArrowDown className="size-[13px] transition-transform duration-300 group-hover:translate-y-0.5 max-[22rem]:hidden sm:size-[18px]" />
             </span>
           </a>
-          <p className="tabular font-cond text-[1.05rem] text-white/80">
+          <p className="tabular font-cond text-[1.2rem] text-white/80 sm:text-[1.05rem]">
             Desde <span className="font-semibold text-white">U$D {usd.format(precioDesde)}.-</span>
           </p>
         </div>

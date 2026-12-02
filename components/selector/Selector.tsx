@@ -165,9 +165,10 @@ export function Selector() {
       <div aria-hidden className="pointer-events-none absolute inset-x-[-30%] top-[54%] bottom-[-40%] -z-10 garage-floor" />
 
       {/* Encabezado: el bloque de los flyers y, chico, cuántos niveles hay (en mobile, el nivel y su precio) */}
-      <div className="relative z-10 flex items-start justify-between gap-3 pt-6 pr-2 pl-4 sm:pl-6 lg:pt-8 lg:pr-8 lg:pl-10">
+      <div className="pointer-events-none relative z-10 flex items-start justify-between gap-3 pt-6 pr-2 pl-4 sm:pl-6 lg:pt-8 lg:pr-8 lg:pl-10">
         <div>
-          <h2 id="armalo-title" className="slab font-display-x text-[1.55rem] uppercase lg:text-[2.2rem]">
+          {/* Como en los Reels, con mayúscula solo la E, y más chico que el logo ANDYCAMPERS de la barra (Nico, 01/12) */}
+          <h2 id="armalo-title" className="slab font-display-x text-[1.3rem] lg:text-[1.75rem]">
             <ConP70 texto="Elegí tu P70" alto="h-[0.74em]" />
           </h2>
           <p className="titulo-cond mt-2 hidden text-[1.3rem] text-stone lg:block">({equipamientos.length} niveles de equipamiento)</p>
@@ -177,11 +178,11 @@ export function Selector() {
             {isPending(eq.precio) ? (
               <Missing label={eq.precio} compact short="precio" />
             ) : (
-              <span className="tabular font-cond text-[1.6rem] leading-none font-light">{precioFlyer(eq.precio)}</span>
+              <span className="tabular font-cond text-[1.35rem] leading-none font-light">{precioFlyer(eq.precio)}</span>
             )}
           </p>
         </div>
-        <div className="flex items-center">
+        <div className="pointer-events-auto flex items-center">
           <button
             type="button"
             onClick={toggleSound}
@@ -209,7 +210,7 @@ export function Selector() {
         {/* El camper, y pegados abajo los niveles y los colores */}
         <div className="flex min-h-0 flex-1 flex-col">
           <div
-            className="stage h-[83vw] max-h-[420px] shrink-0 touch-pan-y select-none lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1"
+            className="stage -mt-10 h-[83vw] max-h-[420px] shrink-0 touch-pan-y select-none lg:mt-0 lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1"
             style={{ "--piso": videoSelector.pisoY, "--base": videoSelector.pedestal.frente + 0.04 } as React.CSSProperties}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
@@ -338,7 +339,7 @@ function Detalle({ eq }: { eq: Equipamiento }) {
         {isPending(eq.precio) ? (
           <Missing label={eq.precio} compact short="precio" />
         ) : (
-          <p className="tabular font-cond text-[2rem] leading-none font-light">{precioFlyer(eq.precio)}</p>
+          <p className="tabular font-cond text-[1.65rem] leading-none font-light">{precioFlyer(eq.precio)}</p>
         )}
       </div>
       {/* La descripción de una línea todavía no llegó: el renglón no se muestra hasta que esté (sin cartel rojo, pedido de Nico del 30/11) */}

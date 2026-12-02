@@ -145,10 +145,15 @@ body {
     top: 0;
     bottom: 0;
     left: calc(100% - 1px);
-    /* La punta a 12°, como todas las diagonales (Andrés, 27/11): el ancho sale del alto */
+    /* La punta a 12°, como todas las diagonales (Andrés, 27/11): el ancho sale del alto. El píxel que se
+       mete adentro del bloque (para que no se vea una rayita entre los dos) va aparte, en el padding: la
+       diagonal arranca justo en el borde del bloque y llega hasta abajo de todo (Nico, 01/12: antes la punta
+       de abajo quedaba 1 px adentro y se veía un pedacito recto al final). */
+    box-sizing: content-box;
+    padding-left: 1px;
     aspect-ratio: 0.2126;
     background: inherit;
-    clip-path: polygon(0 0, 100% 0, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 1px 100%, 0 100%);
   }
 }
 

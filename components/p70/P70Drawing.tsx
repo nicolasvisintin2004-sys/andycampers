@@ -13,9 +13,6 @@ export interface Hotspot {
   /** Punto sobre la imagen (coordenadas del viewBox). */
   x: number;
   y: number;
-  /** Hacia dónde sale la línea. */
-  dx: number;
-  dy: number;
   titulo: string;
   dato: string;
   texto: string;
@@ -27,8 +24,6 @@ export const hotspots: Hotspot[] = [
     n: "01",
     x: 420,
     y: 512,
-    dx: -60,
-    dy: 70,
     titulo: "Chasis",
     dato: "Corte láser de precisión",
     texto:
@@ -40,8 +35,6 @@ export const hotspots: Hotspot[] = [
     // Sale de abajo, de la suspensión que asoma detrás de la rueda, no del guardabarros (Andrés, 20/11).
     x: 783,
     y: 527,
-    dx: -70,
-    dy: 80,
     titulo: "Suspensión Hard & Soft",
     dato: "Probado a 165 km/h",
     texto:
@@ -52,8 +45,6 @@ export const hotspots: Hotspot[] = [
     n: "03",
     x: 908,
     y: 553,
-    dx: 90,
-    dy: 60,
     titulo: "Frenos eléctricos",
     dato: "Automático",
     texto:
@@ -64,8 +55,6 @@ export const hotspots: Hotspot[] = [
     n: "04",
     x: 700,
     y: 250,
-    dx: 50,
-    dy: -110,
     titulo: "Aislamiento térmico",
     dato: "80 mm",
     texto: "Toda la carrocería de acero lleva en su interior un conjunto de 3 cuerpos, llegando a los 80 mm de aislante térmico.",
@@ -76,8 +65,6 @@ export const hotspots: Hotspot[] = [
     n: "05",
     x: 640,
     y: 400,
-    dx: -80,
-    dy: -70,
     titulo: "Aberturas estanco",
     dato: "Puertas y portones probados",
     texto:
@@ -100,12 +87,9 @@ type Pt = readonly [number, number];
  *   quedaba paralela a la de atrás): salen de abajo del acople y de abajo de la cola. El acople está a 0,56 m del
  *   piso: una punteada vertical lo baja hasta donde arranca su proyección.
  * - Alto: vertical desde la punta de atrás del largo hasta 2,10 m: las dos cotas casi se tocan.
- * - Ancho: en la cola (0,93), a la altura de la punta de arriba del alto (2,10 m), sobre la recta que va a lo ancho
- *   y llega a esa punta. Las flechas no pueden asomar afuera del techo (Nico eligió esta variante el 30/11, entre
- *   dos que le mostré): la de la derecha termina sobre el toldo, sin llegar a su final, y la de la izquierda arriba
- *   de donde termina la funda negra del otro lado, con una punteada corta que baja hasta ella. Estas dos puntas
- *   están puestas a ojo sobre la imagen, no salen de proyectar un punto del modelo. La punteada larga sigue la
- *   misma recta hasta la punta del alto.
+ * - Ancho: su punta toca la punta de arriba del alto (Nico, 01/12): va a lo ancho, a 2,10 m y en la cola (0,93), y
+ *   termina en 1,40, donde está el alto. Tiene el largo del techo del camper (1,763 m, de la funda del baño al toldo),
+ *   así que del otro lado no llega al final del camper: Nico dijo que no importa.
  */
 const COTAS: { de: Pt; a: Pt; texto: string; dy: string; guias?: [Pt, Pt][] }[] = [
   {
@@ -120,16 +104,7 @@ const COTAS: { de: Pt; a: Pt; texto: string; dy: string; guias?: [Pt, Pt][] }[] 
     ],
   },
   { de: [1160.95, 631.6], a: [1168.5, 114.6], texto: "2,10 m", dy: "0.9em" },
-  {
-    de: [775.0, -3.0],
-    a: [1025.0, 71.7],
-    texto: "2,16 m",
-    dy: "-0.5em",
-    guias: [
-      [[775.0, -3.0], [774.6, 24.0]],
-      [[1025.0, 71.7], [1168.5, 114.6]],
-    ],
-  },
+  { de: [914.0, 38.6], a: [1168.5, 114.6], texto: "2,16 m", dy: "-0.5em" },
 ];
 
 function Cota({ de, a, texto, dy, guias = [], trazo, relleno }: (typeof COTAS)[number] & { trazo: string; relleno: string }) {
@@ -187,28 +162,16 @@ export function P70Drawing({
           ))}
         </g>
 
-      {/* Piezas clave: punto y línea, sin texto */}
+      {/* Piezas clave: solo el punto de la pieza elegida, sin línea ni texto (Nico, 01/12: antes se veían todos y con su línea) */}
       {showHotspots &&
-        hotspots.map((h) => {
-          const on = active === h.id;
-          const ex = h.x + h.dx;
-          const ey = h.y + h.dy;
-          return (
-            <g key={h.id} style={{ opacity: active && !on ? 0.4 : 1, transition: "opacity .5s" }}>
-              <path
-                d={`M${h.x} ${h.y} L${ex} ${ey} L${ex + (h.dx > 0 ? 30 : -30)} ${ey}`}
-                stroke={on ? accent : line}
-                strokeWidth="2"
-                pathLength={1}
-                strokeDasharray="1"
-                strokeDashoffset={on ? 0 : 1}
-                style={{ transition: "stroke-dashoffset .8s cubic-bezier(.16,1,.3,1)" }}
-              />
-              {on && <circle cx={h.x} cy={h.y} r="20" fill="none" stroke={accent} strokeWidth="3" strokeOpacity="0.6" />}
-              <circle cx={h.x} cy={h.y} r="11" fill={on ? accent : "#1f3f3b"} stroke={on ? "#fff" : line} strokeWidth="2.5" />
+        hotspots
+          .filter((h) => h.id === active)
+          .map((h) => (
+            <g key={h.id}>
+              <circle cx={h.x} cy={h.y} r="20" fill="none" stroke={accent} strokeWidth="3" strokeOpacity="0.6" />
+              <circle cx={h.x} cy={h.y} r="11" fill={accent} stroke="#fff" strokeWidth="2.5" />
             </g>
-          );
-        })}
+          ))}
       </g>
     </svg>
   );

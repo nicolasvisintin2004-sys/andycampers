@@ -21,15 +21,16 @@ export function QueEsP70() {
   return (
     <section id="p70" aria-labelledby="p70-title" className="max-lg:cv-auto relative overflow-hidden bg-durazno pt-8 pb-7 lg:pt-12 lg:pb-10">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        {/* Solo "P70", con la tipografía del folleto (Andrés, 20/11) */}
-        <h2 id="p70-title" className="slab font-display-x text-[clamp(2rem,7vw,3.4rem)] uppercase">
-          <LogoP70 className="block h-[0.82em] w-auto" />
-        </h2>
-        <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+        <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
           <div className="min-w-0">
             {/* Sin verde alrededor y con el camper más chico (22/11); el gris de fondo, del ancho del cuadro verde (25/11). */}
             <div>
-              <div className="bg-[#2e333f]">
+              <div className="relative bg-[#2e333f]">
+                {/* Solo "P70", con la tipografía del folleto (Andrés, 20/11). Va adentro del croquis, abajo a la derecha,
+                    pegado al borde y con la diagonal del lado de adentro (Nico, 01/12: arriba dejaba un espacio muerto). */}
+                <h2 id="p70-title" className="corte-fin absolute right-0 bottom-0 z-10 bg-forest py-[0.28em] pr-[0.45em] pl-[calc(var(--sk,12px)+0.4em)] font-display-x text-[clamp(1.5rem,5vw,2.4rem)] text-white">
+                  <LogoP70 className="block h-[0.82em] w-auto" />
+                </h2>
                 <P70Drawing showHotspots active={h.id} className="mx-auto block h-auto w-[85%] sm:w-4/5" />
               </div>
               {/* Cortados en diagonal (Andrés, 20/11) y cada uno del ancho de su texto, unos 10 px más altos que su
