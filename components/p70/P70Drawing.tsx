@@ -86,10 +86,11 @@ type Pt = readonly [number, number];
  *   van por el piso, a lo ancho (pedido del 30/11: antes la de adelante bajaba en diagonal desde el acople y no
  *   quedaba paralela a la de atrás): salen de abajo del acople y de abajo de la cola. El acople está a 0,56 m del
  *   piso: una punteada vertical lo baja hasta donde arranca su proyección.
- * - Alto: vertical desde la punta de atrás del largo hasta 2,10 m: las dos cotas casi se tocan.
+ * - Alto: vertical desde la punta de atrás del largo hasta el techo del modelo (2,10 m): las dos cotas casi se tocan.
+ *   El alto real es 2,21 m (Nico, 02/12): cambia solo el número; el modelo 3D sigue midiendo 2,10.
  * - Ancho: su punta toca la punta de arriba del alto (Nico, 01/12): va a lo ancho, a 2,10 m y en la cola (0,93), y
- *   termina en 1,40, donde está el alto. Tiene el largo del techo del camper (1,763 m, de la funda del baño al toldo),
- *   así que del otro lado no llega al final del camper: Nico dijo que no importa.
+ *   termina en 1,40, donde está el alto. Tenía el largo del techo del camper (1,763 m, de la funda del baño al toldo);
+ *   el 02/12 Nico la pidió un 23% más larga: la punta de la izquierda se estira por la misma recta.
  */
 const COTAS: { de: Pt; a: Pt; texto: string; dy: string; guias?: [Pt, Pt][] }[] = [
   {
@@ -103,8 +104,9 @@ const COTAS: { de: Pt; a: Pt; texto: string; dy: string; guias?: [Pt, Pt][] }[] 
       [[1064.2, 606.2], [1160.8, 642.0]],
     ],
   },
-  { de: [1160.95, 631.6], a: [1168.5, 114.6], texto: "2,10 m", dy: "0.9em" },
-  { de: [914.0, 38.6], a: [1168.5, 114.6], texto: "2,16 m", dy: "-0.5em" },
+  { de: [1160.95, 631.6], a: [1168.5, 114.6], texto: "2,21 m", dy: "0.9em" },
+  // Antes de [914.0, 38.6]; 23% más larga hacia la izquierda (Nico, 02/12)
+  { de: [855.5, 21.1], a: [1168.5, 114.6], texto: "2,16 m", dy: "-0.5em" },
 ];
 
 function Cota({ de, a, texto, dy, guias = [], trazo, relleno }: (typeof COTAS)[number] & { trazo: string; relleno: string }) {
@@ -155,7 +157,7 @@ export function P70Drawing({
       <g transform={`translate(0 ${ARRIBA})`}>
         <image href={IMG.src} y={-ARRIBA} width={IMG.w} height={LIENZO_H} />
 
-        {/* Cotas: largo 4 m, alto 2,10 m y ancho 2,16 m (Andrés, 27/11). En el celu el croquis se ve chico: van más grandes. */}
+        {/* Cotas: largo 4 m, alto 2,21 m (Nico, 02/12; antes 2,10) y ancho 2,16 m (Andrés, 27/11). En el celu el croquis se ve chico: van más grandes. */}
         <g fontFamily="var(--font-jetbrains), monospace" fontWeight="600" fill={line} className="text-[46px] sm:text-[26px]">
           {COTAS.map((c) => (
             <Cota key={c.texto} {...c} trazo={detalle} relleno={line} />

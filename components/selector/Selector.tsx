@@ -11,6 +11,7 @@ import { Missing } from "@/components/ui/Missing";
 import { IconShare, IconSound, IconSoundOff, IconChevron, IconClose } from "@/components/ui/Icons";
 import { Stage, type StageHandle } from "./Stage";
 import { ConP70 } from "@/components/ui/LogoP70";
+import { TextoStrong } from "@/components/ui/Strong";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -167,9 +168,10 @@ export function Selector() {
       {/* Encabezado: el bloque de los flyers y, chico, cuántos niveles hay (en mobile, el nivel y su precio) */}
       <div className="pointer-events-none relative z-10 flex items-start justify-between gap-3 pt-6 pr-2 pl-4 sm:pl-6 lg:pt-8 lg:pr-8 lg:pl-10">
         <div>
-          {/* Como en los Reels, con mayúscula solo la E, y más chico que el logo ANDYCAMPERS de la barra (Nico, 01/12) */}
+          {/* Como en los Reels, con mayúscula solo la E, y más chico que el logo ANDYCAMPERS de la barra (Nico, 01/12).
+              Con la letra Strong de las historias (audio de Andrés del 02/12) */}
           <h2 id="armalo-title" className="slab font-display-x text-[1.3rem] lg:text-[1.75rem]">
-            <ConP70 texto="Elegí tu P70" alto="h-[0.74em]" />
+            <TextoStrong texto="Elegí tu P70" alto="0.74em" />
           </h2>
           <p className="titulo-cond mt-2 hidden text-[1.3rem] text-stone lg:block">({equipamientos.length} niveles de equipamiento)</p>
           {/* Mobile: el nivel y su precio arriba, cerca del camper (pedido de Andrés: que se vea siempre) */}

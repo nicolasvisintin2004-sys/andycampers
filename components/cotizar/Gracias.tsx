@@ -9,6 +9,7 @@ import { mensajeGracias } from "@/lib/whatsapp";
 import { IconWhatsApp } from "@/components/ui/Icons";
 import { GRACIAS_KEY } from "./QuoteForm";
 import { ConP70 } from "@/components/ui/LogoP70";
+import { TextoStrong } from "@/components/ui/Strong";
 
 
 const mensajes: Record<string, { titulo: string; texto: string }> = {
@@ -40,7 +41,9 @@ export function Gracias() {
       <div className="relative mx-auto flex min-h-[calc(100svh-var(--bar-h))] max-w-[1440px] flex-col px-4 pt-10 pb-16 sm:px-6 lg:px-10">
         <div className="grid flex-1 items-center gap-10 py-6 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
           <div>
-            <h1 className="slab font-display-x text-[clamp(2.6rem,11vw,5.5rem)] uppercase">¡Gracias!</h1>
+            <h1 className="slab font-display-x text-[clamp(2.6rem,11vw,5.5rem)] uppercase">
+              <TextoStrong texto="¡GRACIAS!" />
+            </h1>
             <p className="titulo-cond mt-6 max-w-xl text-[clamp(1.7rem,5vw,2.6rem)] leading-[1.08] text-forest">{d ? m.titulo : " "}</p>
             <p className="mt-4 max-w-md text-lg text-ink/80">{d ? m.texto : " "}</p>
 

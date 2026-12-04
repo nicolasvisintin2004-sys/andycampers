@@ -3,6 +3,7 @@ import { Missing } from "@/components/ui/Missing";
 import { Footer } from "@/components/layout/Footer";
 import { site } from "@/config/site";
 import { isPending } from "@/lib/pending";
+import { TextoStrong } from "@/components/ui/Strong";
 
 export const metadata: Metadata = {
   title: "Política de privacidad",
@@ -16,7 +17,9 @@ export default function PrivacidadPage() {
       <main id="contenido">
         <section className="overflow-hidden bg-durazno px-4 pt-12 pb-12 sm:px-6 lg:px-10 lg:pt-16">
           <div className="mx-auto max-w-[1440px]">
-            <h1 className="slab font-display-x text-[clamp(2.4rem,9vw,4.6rem)] uppercase">Privacidad</h1>
+            <h1 className="slab font-display-x text-[clamp(2.4rem,9vw,4.6rem)] uppercase">
+              <TextoStrong texto="PRIVACIDAD" />
+            </h1>
             <p className="titulo-cond mt-4 text-[1.5rem] text-forest">(cómo usamos los datos que dejás en el sitio)</p>
           </div>
         </section>

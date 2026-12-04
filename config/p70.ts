@@ -174,7 +174,7 @@ export const videoSelector = {
    * reemplazan los archivos con los mismos nombres, si no los navegadores siguen
    * mostrando los viejos que tienen guardados.
    */
-  version: 6,
+  version: 7, // 7: Rumbo sin los rieles de la lanza (Nico, 02/12)
   /** Duración de TODOS los videos, en segundos (deben ser iguales). Más largo = gira más lento. */
   duracion: 14,
   /**
@@ -275,8 +275,8 @@ export const ficha: { grupo: string; filas: FilaFicha[] }[] = [
   {
     grupo: "Medidas",
     filas: [
-      // Ancho y alto corregidos por Andrés (27/11): 2,16 m y 2,10 m
-      { label: "Exteriores", valor: "Largo 4 m · ancho 2,16 m · alto 2,10 m (según el equipamiento, con o sin toldo)" },
+      // Ancho corregido por Andrés (27/11): 2,16 m. Alto: 2,21 m (Nico, 02/12; antes 2,10 m)
+      { label: "Exteriores", valor: "Largo 4 m · ancho 2,16 m · alto 2,21 m (según el equipamiento, con o sin toldo)" },
       { label: "Interiores", valor: "Colchón de 2,06 × 1,40 m" },
     ],
   },

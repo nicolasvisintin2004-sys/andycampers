@@ -4,6 +4,7 @@ import { LazyVideo } from "@/components/ui/LazyVideo";
 import { IconInstagram } from "@/components/ui/Icons";
 import { Enter } from "@/components/ui/Enter";
 import { ConP70 } from "@/components/ui/LogoP70";
+import { TextoStrong } from "@/components/ui/Strong";
 
 /** Primero los 3 que estaban arriba de todo (Andrés, 25/11: ahí ahora van las fotos). */
 const PRIMEROS: ClipKey[] = ["taller", "virYLeo", "todoABordo"];
@@ -18,7 +19,8 @@ export function InAction() {
     <section aria-labelledby="accion-title" className="zona-oscura cv-auto relative overflow-hidden bg-forest-deep pt-7 pb-12 text-bone lg:pt-10 lg:pb-16">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <h2 id="accion-title" className="slab font-display-x text-[clamp(1.9rem,6.4vw,3.2rem)] uppercase [--slab-bg:var(--color-durazno)] [--slab-fg:var(--color-forest-deep)]">
-          En acción
+          {/* Letra Strong de las historias (audio de Andrés del 02/12) */}
+          <TextoStrong texto="EN ACCIÓN" />
         </h2>
         <p className="titulo-cond mt-4 text-[clamp(1.6rem,4.4vw,2.4rem)] text-durazno">Probado donde se complica.</p>
       </div>
