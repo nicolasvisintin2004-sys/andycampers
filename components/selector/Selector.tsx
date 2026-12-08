@@ -168,10 +168,10 @@ export function Selector() {
       {/* Encabezado: el bloque de los flyers y, chico, cuántos niveles hay (en mobile, el nivel y su precio) */}
       <div className="pointer-events-none relative z-10 flex items-start justify-between gap-3 pt-6 pr-2 pl-4 sm:pl-6 lg:pt-8 lg:pr-8 lg:pl-10">
         <div>
-          {/* Como en los Reels, con mayúscula solo la E, y más chico que el logo ANDYCAMPERS de la barra (Nico, 01/12).
-              Con la letra Strong de las historias (audio de Andrés del 02/12) */}
-          <h2 id="armalo-title" className="slab font-display-x text-[1.3rem] lg:text-[1.75rem]">
-            <TextoStrong texto="Elegí tu P70" alto="0.74em" />
+          {/* Como en los Reels, con mayúscula solo la E, con la letra Strong de las historias (audio de Andrés del 02/12).
+              Misma medida que "En acción" y "Queremos saber de vos", y que el logo ANDYCAMPERS (Nico, 07/12; ver titulo-strong en globals.css) */}
+          <h2 id="armalo-title" className="slab font-display-x titulo-strong">
+            <TextoStrong texto="Elegí tu P70" />
           </h2>
           <p className="titulo-cond mt-2 hidden text-[1.3rem] text-stone lg:block">({equipamientos.length} niveles de equipamiento)</p>
           {/* Mobile: el nivel y su precio arriba, cerca del camper (pedido de Andrés: que se vea siempre) */}
@@ -211,8 +211,11 @@ export function Selector() {
 
         {/* El camper, y pegados abajo los niveles y los colores */}
         <div className="flex min-h-0 flex-1 flex-col">
+          {/* Celu: el camper más cerca del precio (Nico, 07/12). Este margen sube todo (camper, disco y botones);
+              después cada nivel sube lo suyo hasta quedar a 10 px del precio (videoSelector.espacioCelu, en Stage).
+              Hasta 506 px el camper crece con el ancho (83vw); de ahí en más queda fijo (420 px). */}
           <div
-            className="stage -mt-10 h-[83vw] max-h-[420px] shrink-0 touch-pan-y select-none lg:mt-0 lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1"
+            className="stage mt-[max(calc(1px_-_13.3vw),-65px)] h-[83vw] max-h-[420px] shrink-0 touch-pan-y select-none lg:mt-0 lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1"
             style={{ "--piso": videoSelector.pisoY, "--base": videoSelector.pedestal.frente + 0.04 } as React.CSSProperties}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}

@@ -197,6 +197,15 @@ export const videoSelector = {
    */
   pedestal: { rx: 0.285, frente: 0.177, fondo: 0.116 },
   /**
+   * Celu: cada nivel, quieto, queda a `distanciaCelu` del precio (Nico, 07/12: "que queden a 10 px todos"). Cada uno
+   * sube lo suyo (el Rumbo es el más bajo): al cambiar de nivel, el camper y el disco se deslizan. `espacioCelu` es el
+   * espacio que queda sin subirlo: en vw porque crece con el camper, y su tope en px porque desde 506 px de ancho el
+   * camper ya no crece. Medido con entregas/07-12/calibrar.mjs; si cambian los videos o el selector, medir de nuevo.
+   * Girando, en el momento más alto, el camper se mete un poco detrás del precio (el Cima, unos 8 px).
+   */
+  distanciaCelu: 10,
+  espacioCelu: { 1: { vw: 8.2, tope: 41.5 }, 2: { vw: 5.9, tope: 29.8 }, 3: { vw: 5.64, tope: 28.5 } } as Record<number, { vw: number; tope: number }>,
+  /**
    * `true` mientras se usen los videos generados por scripts/generate-placeholder-videos.
    * Desde el 30/11 son los giros del modelo 3D del P70 (Rumbo, Terra y Cima en los 5 colores), que Andrés aprobó.
    */

@@ -121,6 +121,17 @@ body {
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--sk, 12px)) 100%, 0 100%);
 }
 
+/* Títulos de sección con la letra Strong ("Elegí tu P70", "En acción", "Queremos saber de vos"): los tres miden
+   lo mismo y su mayúscula, lo mismo que la del logo ANDYCAMPERS de la barra, nunca más (Nico, 07/12). El logo va a
+   min(1.3rem, 10vw - 17px) y a 1.5rem desde lg (components/layout/ContactBar). Archivo, la letra del logo, tiene la
+   mayúscula a 0,688 em y la Strong a 0,72 em (TextoStrong): 0,688 / 0,72 = 0,9556. Si cambia el logo, cambiar esto. */
+@utility titulo-strong {
+  font-size: calc(min(1.3rem, 10vw - 17px) * 0.9556);
+  @media (width >= 64rem) {
+    font-size: calc(1.5rem * 0.9556);
+  }
+}
+
 /* El recurso de la marca: el bloque del encabezado de los flyers ("CAMPER P70",
    "P70"). Sale desde el borde izquierdo de la pantalla y corta en diagonal a la
    derecha. Color con --slab-bg / --slab-fg (verde y blanco por defecto). */
@@ -466,6 +477,13 @@ details > summary::-webkit-details-marker {
 .stage-video {
   -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 72%, transparent 100%);
   mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 72%, transparent 100%);
+}
+/* Celu: cada nivel sube hasta quedar quieto a --distancia del precio (Stage pone las variables desde config/p70.ts) */
+@media (max-width: 1023.98px) {
+  .stage-video {
+    transform: translateY(calc(var(--distancia, 0px) - min(var(--espacio-vw, 0px), var(--espacio-tope, 0px))));
+    transition: transform 0.4s var(--ease-out-expo);
+  }
 }
 /* Grilla de piso en perspectiva del estudio (como el piso de los renders de los flyers) */
 .garage-floor {

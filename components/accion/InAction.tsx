@@ -18,9 +18,10 @@ export function InAction() {
   return (
     <section aria-labelledby="accion-title" className="zona-oscura cv-auto relative overflow-hidden bg-forest-deep pt-7 pb-12 text-bone lg:pt-10 lg:pb-16">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        <h2 id="accion-title" className="slab font-display-x text-[clamp(1.9rem,6.4vw,3.2rem)] uppercase [--slab-bg:var(--color-durazno)] [--slab-fg:var(--color-forest-deep)]">
-          {/* Letra Strong de las historias (audio de Andrés del 02/12) */}
-          <TextoStrong texto="EN ACCIÓN" />
+        <h2 id="accion-title" className="slab font-display-x titulo-strong [--slab-bg:var(--color-durazno)] [--slab-fg:var(--color-forest-deep)]">
+          {/* Letra Strong de las historias (audio de Andrés del 02/12), con mayúscula solo la E (captura de Nico, 07/12).
+              Misma medida que "Elegí tu P70" y "Queremos saber de vos" */}
+          <TextoStrong texto="En acción" />
         </h2>
         <p className="titulo-cond mt-4 text-[clamp(1.6rem,4.4vw,2.4rem)] text-durazno">Probado donde se complica.</p>
       </div>

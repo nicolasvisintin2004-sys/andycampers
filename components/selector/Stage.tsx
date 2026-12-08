@@ -124,7 +124,17 @@ export const Stage = forwardRef<StageHandle, { eq: number; color: string; scanKe
   return (
     <>
     <div ref={wrap} className="stage-box" data-loading={st.loading || undefined}>
-      <div className="stage-video absolute inset-0">
+      {/* Celu: cada nivel sube hasta quedar a la misma distancia del precio (ver videoSelector.espacioCelu) */}
+      <div
+        className="stage-video absolute inset-0"
+        style={
+          {
+            "--espacio-vw": `${videoSelector.espacioCelu[eq]?.vw ?? 0}vw`,
+            "--espacio-tope": `${videoSelector.espacioCelu[eq]?.tope ?? 0}px`,
+            "--distancia": `${videoSelector.distanciaCelu}px`,
+          } as React.CSSProperties
+        }
+      >
         {/* Poster: antes de arrancar, mientras carga un video nuevo, o con movimiento reducido */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
