@@ -12,9 +12,9 @@ import { track } from "@/lib/analytics";
 import { setSeleccion, useSeleccion } from "@/lib/selection";
 import { readAttribution } from "@/components/providers/Attribution";
 import { IconArrow, IconCheck } from "@/components/ui/Icons";
+import { GRACIAS_KEY } from "@/lib/whatsapp";
 
 const STORAGE = "p70:cotizacion:v1";
-export const GRACIAS_KEY = "p70:gracias";
 
 type Respuestas = Partial<Record<IdOpciones, string>> & {
   comentario?: string;

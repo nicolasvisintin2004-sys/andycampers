@@ -5,7 +5,8 @@ import { HeroMontage, type Slide } from "./HeroMontage";
 import { HeroScrollFx } from "./HeroScrollFx";
 import { HeroFotos } from "./HeroFotos";
 import { HeroAjuste } from "./HeroAjuste";
-import { ConP70, LogoP70 } from "@/components/ui/LogoP70";
+import { LogoP70 } from "@/components/ui/LogoP70";
+import { TextoStrong } from "@/components/ui/Strong";
 
 /**
  * Hero "vender la experiencia".
@@ -78,7 +79,12 @@ export function Hero() {
             Condensed Light); 100cqw = ancho de esta columna. */}
         <h1 id="hero-title" className="font-display-x flex justify-end text-[min(8.4vw,3.4rem)] uppercase md:text-[clamp(1.75rem,3.7vw,4.6rem)]">
           <span className="fade-up block" style={{ "--d": "200ms" } as React.CSSProperties}>
-            <LogoP70 title="Camper P70" className="block h-[1.3em] w-auto text-durazno md:h-[1.5em]" />
+            {/* Con contorno gris para que se despegue de las fotos: el mismo gris del borde de "Elegí tu P70", un poco más
+                oscuro (Nico, 14/12). paint-order: el contorno va por debajo del relleno, así la letra no se afina. */}
+            <LogoP70
+              title="Camper P70"
+              className="block h-[1.3em] w-auto text-durazno md:h-[1.5em] [&_path]:[paint-order:stroke] [&_path]:[stroke-linejoin:round] [&_path]:[stroke-width:90] [&_path]:stroke-[#363a3f]"
+            />
           </span>
         </h1>
         <p className="titulo-cond fade-up mt-3 text-[calc(100cqw/12.15)] leading-[1.1] text-durazno" style={{ "--d": "380ms" } as React.CSSProperties}>
@@ -89,17 +95,20 @@ export function Hero() {
 
         <div className="fade-up mt-7 flex flex-wrap items-center gap-x-6 gap-y-3" style={{ "--d": "560ms" } as React.CSSProperties}>
           {/* La diagonal y la letra de Rumbo / Terra / Cima con las puntas redondeadas (22/11), un 15% más grande y
-              con contorno para que se lea como botón (25/11), gris y "Elegí tu P70" (27/11). El ancho sale de la
+              con contorno para que se lea como botón (25/11), gris y "Elegí tu P70" (27/11), gris más oscuro (14/12) y una línea
+              más por adentro, sin llegar al borde, y una sombra suave, para que se note que es un botón (Andrés, video del 11/12). El ancho sale de la
               grilla de Niveles (Selector.tsx). El margen izquierdo deja la punta de abajo alineada con el texto y
               las fotos: medio alto × tan(12°). En el celu, un 11% más ancho hacia la derecha y con el texto corrido, para
               que quede más crema entre la diagonal y la E (Nico, 01/12). */}
           <a
             href="#armalo"
-            className="group ml-[5.87px] inline-flex h-[3.45rem] w-[calc((min(100vw,36rem)-3.5rem)/3*1.28)] -skew-x-12 pl-1.5 sm:pl-0 items-center justify-center rounded-[10px] border-2 border-[#464b51] bg-durazno font-semibold text-forest-deep transition-colors hover:bg-white sm:w-[calc((min(100vw,36rem)-4rem)/3*1.15)] lg:ml-[6.38px] lg:h-[3.75rem] lg:w-[calc((36rem-2.5rem)/3*1.15)]"
+            className="group relative ml-[5.87px] inline-flex h-[3.45rem] w-[calc((min(100vw,36rem)-3.5rem)/3*1.28)] -skew-x-12 pl-1.5 sm:pl-0 items-center justify-center rounded-[10px] border-2 border-[#363a3f] bg-durazno font-semibold text-forest-deep shadow-[0_7px_14px_-5px_rgb(0_0_0/0.55)] transition-colors before:pointer-events-none before:absolute before:inset-[3px] before:rounded-[7px] before:border before:border-[#363a3f]/45 hover:bg-white sm:w-[calc((min(100vw,36rem)-4rem)/3*1.15)] lg:ml-[6.38px] lg:h-[3.75rem] lg:w-[calc((36rem-2.5rem)/3*1.15)]"
           >
-            <span className="inline-flex skew-x-12 items-center gap-[3px] font-cond text-[length:min(1.17rem,4.6vw)] whitespace-nowrap uppercase sm:gap-2 lg:text-[1.3rem]">
+            {/* "Elegí tu P70" con la letra Strong, como el título del selector (Andrés, video del 11/12: que no haya tantas
+                letras distintas). Espacios duros: no corta renglón. */}
+            <span className="inline-flex skew-x-12 items-center gap-[3px] font-cond text-[length:min(1.17rem,4.6vw)] whitespace-nowrap sm:gap-2 lg:text-[1.3rem]">
               <span>
-                <ConP70 texto="Elegí tu P70" />
+                <TextoStrong texto={"Elegí\u00a0tu\u00a0P70"} />
               </span>
               <IconArrowDown className="size-[13px] transition-transform duration-300 group-hover:translate-y-0.5 max-[22rem]:hidden sm:size-[18px]" />
             </span>

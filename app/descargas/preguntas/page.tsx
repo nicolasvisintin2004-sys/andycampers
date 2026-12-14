@@ -12,15 +12,15 @@ export const metadata: Metadata = { title: "Preguntas frecuentes (PDF)" };
  * PDF de preguntas frecuentes (A4), con la tabla de los flyers de opcionales.
  * Lo imprime scripts/descargas.mjs → /descargas/andycampers-p70-preguntas-frecuentes.pdf.
  * Una pregunta abajo de la otra, en 2 hojas llenas, con la letra lo más grande que entra (Andrés, 27/11):
- * 5 preguntas en la primera hoja y el resto en la segunda; las cajas se reparten el alto de cada hoja.
+ * 6 preguntas en la primera hoja y el resto en la segunda; las cajas se reparten el alto de cada hoja.
  */
-const EN_LA_PRIMERA = 5;
+const EN_LA_PRIMERA = 6; // 6 desde el 14/12: con los textos nuevos de Andrés, la segunda hoja no entraba
 
 function Preguntas({ desde, hasta, className = "" }: { desde: number; hasta?: number; className?: string }) {
   return (
     <dl className={`flex flex-1 flex-col justify-between gap-2 px-8 pb-3 ${className}`}>
       {faq.slice(desde, hasta).map((f, j) => (
-        <div key={f.q} className={`shrink-0 px-[26px] py-4 ${(desde + j) % 2 ? "bg-[#d9d9d9]" : "bg-white"}`}>
+        <div key={f.q} className={`shrink-0 px-[26px] py-3 ${(desde + j) % 2 ? "bg-[#d9d9d9]" : "bg-white"}`}>
           <dt className="font-cond text-[1.57rem] leading-tight font-semibold uppercase">
             <ConP70 texto={f.q} />
           </dt>
@@ -49,7 +49,7 @@ export default function PreguntasPdf() {
       <section className={hoja}>
         <Preguntas desde={EN_LA_PRIMERA} className="pt-8" />
         <p className="flex items-center gap-3 px-8 pt-2 pb-5 font-cond text-[1.15rem] font-semibold text-forest uppercase">
-          <span aria-hidden className="text-[1.6rem] leading-none">↘</span> ¿Otra duda? Escribile a Andy al {site.whatsapp.display}
+          <span aria-hidden className="text-[1.6rem] leading-none">↘</span> ¿Otra duda? Escribinos al {site.whatsapp.display}
         </p>
         <FlyerFooter />
       </section>

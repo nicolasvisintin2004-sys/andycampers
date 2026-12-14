@@ -170,7 +170,8 @@ export function Selector() {
         <div>
           {/* Como en los Reels, con mayúscula solo la E, con la letra Strong de las historias (audio de Andrés del 02/12).
               Misma medida que "En acción" y "Queremos saber de vos", y que el logo ANDYCAMPERS (Nico, 07/12; ver titulo-strong en globals.css) */}
-          <h2 id="armalo-title" className="slab font-display-x titulo-strong">
+          {/* La banda verde un poquito más alta (Andrés, video del 11/12): más relleno arriba y abajo que el de .slab */}
+          <h2 id="armalo-title" className="slab font-display-x titulo-strong" style={{ paddingTop: "0.4em", paddingBottom: "0.33em" }}>
             <TextoStrong texto="Elegí tu P70" />
           </h2>
           <p className="titulo-cond mt-2 hidden text-[1.3rem] text-stone lg:block">({equipamientos.length} niveles de equipamiento)</p>

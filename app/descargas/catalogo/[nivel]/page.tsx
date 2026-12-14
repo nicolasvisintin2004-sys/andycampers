@@ -37,14 +37,16 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
 
       <div className="px-8 pt-6">
         {/* El precio al lado del modelo, sin "(nivel x de 3, acero 100%)" (Andrés, 20/11) */}
+        {/* Letras más grandes para que se lean en el celu (Nico, 14/12): los títulos ~10% y el resto ~30% */}
         <h1 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-          <span className="font-cond text-[3.1rem] leading-none font-semibold text-forest uppercase">{nombreEq(e.n)}</span>
+          <span className="font-cond text-[3.4rem] leading-none font-semibold text-forest uppercase">{nombreEq(e.n)}</span>
           {isPending(e.precio) ? (
             <Missing label={e.precio} />
           ) : (
-            <span className="tabular font-cond text-[2.4rem] leading-none font-light">U$D {usd.format(e.precio)}.-</span>
+            <span className="tabular font-cond text-[2.6rem] leading-none font-light">U$D {usd.format(e.precio)}.-</span>
           )}
         </h1>
+        {e.gama && <p className="titulo-cond mt-2 text-[1.7rem] text-forest">{e.gama}</p>}
       </div>
 
       {/* El render del nivel, en el corte en diagonal de las fotos de los flyers */}
@@ -56,14 +58,14 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
       {/* La descripción de una línea todavía no llegó: el renglón no sale en el catálogo hasta que esté (sin cartel rojo, pedido de Nico del 30/11) */}
       {!isPending(e.descripcion) && (
         <div className="px-8 pt-5">
-          <div className="text-[1.05rem] text-ink/85">
+          <div className="text-[1.35rem] text-ink/85">
             <p>{e.descripcion}</p>
           </div>
         </div>
       )}
 
       <div className="px-8 pt-5">
-        <p className="font-cond text-[1.2rem] font-semibold text-forest uppercase">
+        <p className="font-cond text-[1.5rem] font-semibold text-forest uppercase">
           Incluye {incluidos(e.n).length} equipamientos
           {anterior && (
             <span className="font-normal normal-case text-ink/70">
@@ -72,7 +74,7 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
             </span>
           )}
         </p>
-        <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-[0.86rem] leading-snug">
+        <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[1.12rem] leading-snug">
           {incluidos(e.n).map((o) =>
             anterior && o.desde === e.n ? (
               <li key={o.nombre} className="font-semibold text-forest">
@@ -89,18 +91,18 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
 
       <div className="px-8 pt-5">
         <p className="text-forest">
-          <span className="titulo-cond text-[1.5rem] uppercase">Equipamiento base</span>{" "}
-          <span className="titulo-cond text-[1.1rem]">(en todos los P70)</span>
+          <span className="titulo-cond text-[1.75rem] uppercase">Equipamiento base</span>{" "}
+          <span className="titulo-cond text-[1.35rem]">(en todos los P70)</span>
         </p>
-        <ul className="mt-1.5 space-y-0.5 text-[0.9rem] leading-snug text-ink/85">
+        <ul className="mt-1.5 space-y-1 text-[1.17rem] leading-snug text-ink/85">
           {equipamientoDeSerie.map((it) => (
             <li key={it}>{it}</li>
           ))}
         </ul>
       </div>
 
-      <p className="mt-auto flex items-center gap-2.5 px-8 pt-6 pb-5 font-cond text-[1.15rem] font-semibold text-forest uppercase">
-        <span aria-hidden className="text-[1.5rem] leading-none">↘</span> Pedí tu cotización en {site.dominio}
+      <p className="mt-auto flex items-center gap-2.5 px-8 pt-6 pb-5 font-cond text-[1.4rem] font-semibold text-forest uppercase">
+        <span aria-hidden className="text-[1.8rem] leading-none">↘</span> Pedí tu cotización en {site.dominio}
       </p>
       <FlyerFooter />
     </main>

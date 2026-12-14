@@ -23,8 +23,11 @@ export const leadScoring = {
 /** Tipo de viaje, origen y texto libre NO suman: se guardan como contexto. */
 
 export const umbrales = {
-  /** 70 o más → aviso inmediato por WhatsApp + planilla. */
-  caliente: 70,
+  /**
+   * 65 o más → aviso inmediato por WhatsApp + planilla, y su mensaje de WhatsApp de la pantalla de gracias sale con ⭐
+   * adelante, para que Andrés los reconozca (Andrés, 14/12; antes 70).
+   */
+  caliente: 65,
   /** 40 a 69 → resumen semanal + planilla. Menos de 40 → solo planilla. */
   tibio: 40,
 } as const;

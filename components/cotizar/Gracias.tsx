@@ -5,15 +5,15 @@ import { useEffect, useState } from "react";
 import { colores, getColor, getEq, hexColor, nombreColor, nombreEq, posterUrl } from "@/config/p70";
 import { waLink } from "@/config/site";
 import { track } from "@/lib/analytics";
-import { mensajeGracias } from "@/lib/whatsapp";
+import { GRACIAS_KEY, mensajeGracias } from "@/lib/whatsapp";
 import { IconWhatsApp } from "@/components/ui/Icons";
-import { GRACIAS_KEY } from "./QuoteForm";
 import { ConP70 } from "@/components/ui/LogoP70";
 import { TextoStrong } from "@/components/ui/Strong";
 
 
 const mensajes: Record<string, { titulo: string; texto: string }> = {
-  caliente: { titulo: "Andy te escribe hoy.", texto: "Ya tiene tu configuración y tus respuestas. Tené el WhatsApp a mano." },
+  // Ahora todos escriben ellos por WhatsApp (Andrés, 14/12)
+  caliente: { titulo: "Escribinos por WhatsApp y te respondemos hoy.", texto: "Ya tenemos tu configuración y tus respuestas." },
   tibio: { titulo: "Te escribimos en estos días.", texto: "Andy revisa tu configuración y te contacta por WhatsApp con la cotización." },
   frio: { titulo: "Gracias por contarnos.", texto: "Cuando quieras avanzar, escribinos por WhatsApp: Andy te asesora sin compromiso." },
 };
@@ -49,7 +49,7 @@ export function Gracias() {
 
             <div className="mt-10 flex flex-wrap gap-3">
               <a
-                href={waLink(mensajeGracias(sel))}
+                href={waLink(mensajeGracias(sel, d?.categoria === "caliente"))}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("click_whatsapp", { ubicacion: "gracias", categoria: d?.categoria })}

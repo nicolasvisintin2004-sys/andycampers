@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { site, waLink } from "@/config/site";
 import { isPending } from "@/lib/pending";
 import { track } from "@/lib/analytics";
 import { useSeleccion } from "@/lib/selection";
-import { mensajeGracias, mensajeWhatsApp } from "@/lib/whatsapp";
+import { esDestacado, mensajeGracias, mensajeWhatsApp } from "@/lib/whatsapp";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { IconFacebook, IconInstagram, IconWhatsApp } from "@/components/ui/Icons";
 
@@ -19,7 +20,10 @@ import { IconFacebook, IconInstagram, IconWhatsApp } from "@/components/ui/Icons
 export function ContactBar() {
   const pathname = usePathname();
   const sel = useSeleccion();
-  const text = pathname.startsWith("/gracias") ? mensajeGracias(sel) : mensajeWhatsApp(sel);
+  // En /gracias, el mismo mensaje que el botón de la pantalla (con ⭐ para los de 65% o más, Andrés 14/12)
+  const [destacado, setDestacado] = useState(false);
+  useEffect(() => setDestacado(pathname.startsWith("/gracias") && esDestacado()), [pathname]);
+  const text = pathname.startsWith("/gracias") ? mensajeGracias(sel, destacado) : mensajeWhatsApp(sel);
   const link = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 text-sm font-semibold text-white/85 transition-colors hover:text-menta sm:px-3";
 
   return (

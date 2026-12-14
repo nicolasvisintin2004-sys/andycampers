@@ -98,6 +98,8 @@ export interface Equipamiento {
   precio: Maybe<number>;
   /** Una línea debajo del precio. */
   descripcion: Maybe<string>;
+  /** Debajo del nombre, en el folleto del nivel (Andrés, 14/12: "Entrada de gama" en Rumbo). */
+  gama?: string;
   /**
    * Barras de "stats" tipo juego. `null` = no se muestran (así quedan hasta que
    * Andrés defina los valores de los 3 equipamientos).
@@ -112,6 +114,7 @@ export const equipamientos: Equipamiento[] = [
     nombre: "Rumbo",
     nombreCorto: "Rumbo",
     precio: precioNivel(1),
+    gama: "Entrada de gama",
     descripcion: falta("descripción de una línea del nivel Rumbo"),
     stats: null,
   },
@@ -294,7 +297,7 @@ export const ficha: { grupo: string; filas: FilaFicha[] }[] = [
     filas: [
       { label: "Garantía", valor: "2 años" },
       { label: "Fabricación y entrega", valor: "Solemos tener stock; si no, 45 días o más según la lista de espera al momento de encargar" },
-      { label: "Forma de pago", valor: "Efectivo o financiación total" },
+      { label: "Forma de pago", valor: "Seña con transferencia, y se puede financiar naturalmente a medida que se va fabricando el camper" }, // Andrés, 14/12
     ],
   },
 ];
