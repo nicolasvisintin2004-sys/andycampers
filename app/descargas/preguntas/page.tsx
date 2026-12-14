@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { faq } from "@/content/faq";
-import { site } from "@/config/site";
+import { site, waLink } from "@/config/site";
+import { IconWhatsApp } from "@/components/ui/Icons";
 import { isPending } from "@/lib/pending";
 import { Missing } from "@/components/ui/Missing";
 import { FlyerFooter, FlyerHeader } from "@/components/descargas/Flyer";
@@ -48,9 +49,15 @@ export default function PreguntasPdf() {
       </section>
       <section className={hoja}>
         <Preguntas desde={EN_LA_PRIMERA} className="pt-8" />
-        <p className="flex items-center gap-3 px-8 pt-2 pb-5 font-cond text-[1.15rem] font-semibold text-forest uppercase">
-          <span aria-hidden className="text-[1.6rem] leading-none">↘</span> ¿Otra duda? Escribinos al {site.whatsapp.display}
-        </p>
+        {/* Botón que abre el WhatsApp con el mensaje armado: en el PDF los links se pueden tocar (Andrés, 14/12) */}
+        <div className="flex items-center gap-4 px-8 pt-2 pb-5 font-cond font-semibold uppercase">
+          <span className="flex items-center gap-3 text-[1.15rem] text-forest">
+            <span aria-hidden className="text-[1.6rem] leading-none">↘</span> ¿Otra duda?
+          </span>
+          <a href={waLink("Hola Andy, leí las preguntas frecuentes del P70 y tengo una consulta")} className="inline-flex min-h-12 items-center gap-2.5 bg-wa px-5 text-[1.2rem] text-white">
+            <IconWhatsApp className="size-6" /> Escribinos al {site.whatsapp.display}
+          </a>
+        </div>
         <FlyerFooter />
       </section>
     </main>

@@ -3,6 +3,8 @@ import { site } from "@/config/site";
 import { equipamientos, nombreEq } from "@/config/p70";
 
 const usd = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+/** El número de teléfono sin cortar renglón: espacios duros y, después del guion, un "word joiner" (no se ve). */
+const enUnRenglon = (t: string) => t.replace(/ /g, "\u00a0").replace(/-/g, "-\u2060");
 /** "Rumbo U$D 24.133.-", como en los flyers. */
 // Con espacios duros: cada precio queda entero en un renglón (Andrés, 14/12: el de Terra salía partido)
 const precios = equipamientos.map((e) => `${nombreEq(e.n)}\u00a0U$D\u00a0${usd.format(e.precio as number)}.-`);
@@ -51,5 +53,5 @@ export const faq: { q: string; a: Maybe<string> }[] = [
   { q: "¿Cuál es la forma de pago? ¿Hay financiación?", a: "Seña con transferencia, y se puede financiar naturalmente a medida que se va fabricando el camper." },
   { q: "¿Qué garantía tiene?", a: "2 años de garantía." },
   // En plural, como el "Escribinos al…" de abajo, y con el número, que en el PDF no aparecía (Nico, 14/12)
-  { q: "¿Puedo verlo en persona?", a: `Sí. Coordinamos por mensaje, escribinos al WhatsApp: ${site.whatsapp.display}.` },
+  { q: "¿Puedo verlo en persona?", a: `Sí. Coordinamos por mensaje, escribinos al WhatsApp: ${enUnRenglon(site.whatsapp.display)}.` },
 ];
