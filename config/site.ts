@@ -39,7 +39,7 @@ export const site = {
 
   /** La dirección y el horario de la fábrica no se publican: las visitas se coordinan por mensaje. */
   visitas: {
-    texto: "Coordinamos por mensaje, escribime al WhatsApp:",
+    texto: "Coordinamos por mensaje, escribinos al WhatsApp:",
     mensaje: "Hola Andy, quiero coordinar una visita a la fábrica para ver el P70",
   },
   /** Ruta del logo en vector dentro de /public, ej. "/logo-andycampers.svg". */

@@ -55,7 +55,8 @@ export function Gracias() {
                 onClick={() => track("click_whatsapp", { ubicacion: "gracias", categoria: d?.categoria })}
                 className="inline-flex min-h-14 items-center gap-3 bg-wa px-6 text-lg font-semibold text-white hover:bg-[#116b33]"
               >
-                <IconWhatsApp className="size-6" /> Escribirle a Andy ahora
+                {/* En plural, como el resto de la página (Nico, 14/12) */}
+                <IconWhatsApp className="size-6" /> Escribinos ahora
               </a>
               <Link href="/" className="inline-flex min-h-14 items-center px-6 text-lg font-semibold text-forest ring-1 ring-forest/40 ring-inset hover:ring-forest">
                 Volver al inicio

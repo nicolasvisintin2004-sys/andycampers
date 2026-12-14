@@ -184,14 +184,16 @@ export const Stage = forwardRef<StageHandle, { eq: number; color: string; scanKe
         </span>
       )}
 
-      {/* Antes del primer giro: botón grande sobre el camper */}
+      {/* Antes del primer giro: botón grande sobre el camper.
+          Celu (hasta 767 px): abajo a la izquierda, sobre el disco, así no tapa el camper (Nico, 14/12).
+          El cuadro es más ancho que la pantalla: (100% - 100cqw) / 2 es el borde visible de la izquierda. */}
       {!st.started && (
         <button
           type="button"
           onClick={togglePlay}
           onPointerDown={(e) => e.stopPropagation()}
           disabled={arrancando}
-          className="group absolute top-[44%] left-1/2 z-[6] inline-flex min-h-12 -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-full bg-forest py-1.5 pr-5 pl-1.5 font-cond text-[1.02rem] font-semibold tracking-[0.03em] text-white uppercase shadow-[0_10px_24px_-12px_rgb(31_63_59/0.9)] transition-colors hover:bg-forest-deep"
+          className="group absolute top-[44%] left-1/2 z-[6] inline-flex min-h-12 -translate-x-1/2 -translate-y-1/2 max-md:top-[77%] max-md:left-[calc((100%_-_100cqw)/2_+_1rem)] max-md:translate-x-0 items-center gap-3 rounded-full bg-forest py-1.5 pr-5 pl-1.5 font-cond text-[1.02rem] font-semibold tracking-[0.03em] text-white uppercase shadow-[0_10px_24px_-12px_rgb(31_63_59/0.9)] transition-colors hover:bg-forest-deep"
         >
           <span className="grid size-9 place-items-center rounded-full bg-white text-forest">
             {arrancando ? (

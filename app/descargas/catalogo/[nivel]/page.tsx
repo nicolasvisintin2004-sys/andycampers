@@ -7,6 +7,8 @@ import { Missing } from "@/components/ui/Missing";
 import { FlyerFooter, FlyerHeaderMarca } from "@/components/descargas/Flyer";
 
 const usd = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+/** Renglón blanco o gris, el mismo par de colores del PDF de preguntas (empieza en blanco). */
+const renglon = (i: number) => `px-3 py-1.5 ${i % 2 ? "bg-[#d9d9d9]" : "bg-white"}`;
 
 export function generateStaticParams() {
   return equipamientos.map((e) => ({ nivel: slugEq(e.n) }));
@@ -70,18 +72,20 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
           {anterior && (
             <span className="font-normal normal-case text-ink/70">
               {" "}
-              · todo lo de {nombreEq(anterior.n)} y <span className="font-semibold text-forest">{nuevosEn(e.n).length} más (+)</span>
+              {/* Solo el nivel anterior y cuántos suma: "Rumbo + 8" (Nico, 14/12) */}
+              · {nombreEq(anterior.n)} <span className="font-semibold text-forest">+&nbsp;{nuevosEn(e.n).length}</span>
             </span>
           )}
         </p>
-        <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[1.12rem] leading-snug">
-          {incluidos(e.n).map((o) =>
+        {/* Uno abajo del otro, en renglones blancos y grises como las cajas del PDF de preguntas (Andrés, 14/12) */}
+        <ul className="mt-1.5 text-[1.12rem] leading-snug">
+          {incluidos(e.n).map((o, i) =>
             anterior && o.desde === e.n ? (
-              <li key={o.nombre} className="font-semibold text-forest">
+              <li key={o.nombre} className={`${renglon(i)} font-semibold text-forest`}>
                 + {o.nombre}
               </li>
             ) : (
-              <li key={o.nombre} className={anterior ? "text-ink/70" : "font-semibold"}>
+              <li key={o.nombre} className={`${renglon(i)} ${anterior ? "text-ink/70" : "font-semibold"}`}>
                 {o.nombre}
               </li>
             ),
@@ -94,9 +98,11 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
           <span className="titulo-cond text-[1.75rem] uppercase">Equipamiento base</span>{" "}
           <span className="titulo-cond text-[1.35rem]">(en todos los P70)</span>
         </p>
-        <ul className="mt-1.5 space-y-1 text-[1.17rem] leading-snug text-ink/85">
-          {equipamientoDeSerie.map((it) => (
-            <li key={it}>{it}</li>
+        <ul className="mt-1.5 text-[1.17rem] leading-snug text-ink/85">
+          {equipamientoDeSerie.map((it, i) => (
+            <li key={it} className={renglon(i)}>
+              {it}
+            </li>
           ))}
         </ul>
       </div>
