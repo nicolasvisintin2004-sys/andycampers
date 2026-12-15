@@ -226,6 +226,10 @@ export const videoUrl = (eq: number, color: string, res: Resolucion, ext: "mp4" 
 
 export const posterUrl = (eq: number, color: string) => `${MEDIA_BASE}/p70/posters/${nombreVideo(eq, color)}.jpg?v=${videoSelector.version}`;
 
+/** Foto del folleto de cada nivel (en verde): el mismo giro, pero más de frente que el poster (vuelta 0,2), así se ve la baulera
+ *  de adelante (Andrés, 15/12). Sale de `render.mjs angulos --vueltas=0.2` (entregas/15-12/folleto-angulo). */
+export const fotoFolleto = (eq: number) => `${MEDIA_BASE}/p70/folleto/p70-eq${eq}-folleto.jpg?v=2`;
+
 /* ───────────────────────── Helpers de texto ───────────────────────── */
 
 const pad = (n: number) => String(n).padStart(2, "0");

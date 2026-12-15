@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { equipamientoDeSerie, equipamientos, incluidos, inicial, nombreEq, nuevosEn, posterUrl, slugEq } from "@/config/p70";
+import { equipamientoDeSerie, equipamientos, fotoFolleto, incluidos, nombreEq, nuevosEn, slugEq } from "@/config/p70";
 import { site } from "@/config/site";
 import { isPending } from "@/lib/pending";
 import { Missing } from "@/components/ui/Missing";
@@ -54,7 +54,7 @@ export default async function CatalogoNivel({ params }: { params: Promise<{ nive
       {/* El render del nivel, en el corte en diagonal de las fotos de los flyers */}
       <div className="mt-5 ml-8 aspect-[16/9] overflow-hidden bg-estudio [clip-path:polygon(8%_0,100%_0,100%_100%,0_100%)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={posterUrl(e.n, inicial.color)} alt="" className="h-full w-full origin-[50%_62%] scale-[1.4] object-cover" />
+        <img src={fotoFolleto(e.n)} alt="" className="h-full w-full origin-[50%_62%] scale-[1.4] object-cover" />
       </div>
 
       {/* La descripción de una línea todavía no llegó: el renglón no sale en el catálogo hasta que esté (sin cartel rojo, pedido de Nico del 30/11) */}
