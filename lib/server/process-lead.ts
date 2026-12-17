@@ -1,6 +1,6 @@
 import "server-only";
 import type { LeadInput } from "@/lib/lead-schema";
-import { buildLeadRecord } from "./lead-record";
+import { puntuar } from "@/lib/scoring";
 import { log } from "./log";
 
 /**
@@ -9,7 +9,7 @@ import { log } from "./log";
  * llega a Andy en el WhatsApp que manda la persona al terminar el formulario. En el registro no quedan datos personales.
  */
 export async function processLead(input: LeadInput) {
-  const lead = buildLeadRecord(input);
-  log("info", "lead.received", { id: lead.id, categoria: lead.categoria, puntaje: lead.puntaje, origen: lead.respuestas.origen });
-  return { categoria: lead.categoria, tipoVehiculo: lead.respuestas.vehiculo.tipo };
+  const { puntaje, categoria } = puntuar(input.respuestas);
+  log("info", "lead.received", { categoria, puntaje, origen: input.respuestas.origen });
+  return { categoria };
 }

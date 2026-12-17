@@ -4,7 +4,6 @@ import "./globals.css";
 import { site } from "@/config/site";
 import { ContactBar } from "@/components/layout/ContactBar";
 import { INTRO_SCRIPT, LogoIntro } from "@/components/layout/LogoIntro";
-import { AttributionCapture } from "@/components/providers/Attribution";
 import { Analytics } from "@/components/providers/Analytics";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { DESCRIPCION, OG_IMAGE, localBusinessLd, organizationLd } from "@/lib/jsonld";
@@ -84,7 +83,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ContactBar />
         {children}
         <LogoIntro />
-        <AttributionCapture />
         <Analytics />
         <JsonLd data={[organizationLd(), localBusinessLd()]} />
       </body>

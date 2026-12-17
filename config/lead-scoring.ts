@@ -20,15 +20,15 @@ export const leadScoring = {
   vehiculoCompleto: 5,
 } as const;
 
-/** Tipo de viaje, origen y texto libre NO suman: se guardan como contexto. */
+/** Tipo de viaje, origen y texto libre NO suman: van en el mensaje de WhatsApp como contexto. */
 
 export const umbrales = {
   /**
-   * 65 o más → aviso inmediato por WhatsApp + planilla, y su mensaje de WhatsApp de la pantalla de gracias sale con ⭐
-   * adelante, para que Andrés los reconozca (Andrés, 14/12; antes 70).
+   * 65 o más → el mensaje de WhatsApp que se abre al terminar el formulario sale con ⭐ adelante, para que Andrés los
+   * reconozca (Andrés, 14/12; antes 70). Desde el 17/12 no hay planilla ni avisos aparte (Nico).
    */
   caliente: 65,
-  /** 40 a 69 → resumen semanal + planilla. Menos de 40 → solo planilla. */
+  /** 40 a 64 → tibio. Menos de 40 → frío. Solo cambia la ⭐: los tres mandan el mismo mensaje. */
   tibio: 40,
 } as const;
 

@@ -239,7 +239,7 @@ export const fotoFolleto = (eq: number) => `${MEDIA_BASE}/p70/folleto/p70-eq${eq
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Nombre legible aunque falte el dato (para WhatsApp, la planilla y analítica). */
+/** Nombre legible aunque falte el dato (para WhatsApp y analítica). */
 export const nombreEq = (n: number) => {
   const e = equipamientos.find((x) => x.n === n);
   return e && !isPending(e.nombre) ? e.nombre : `Equipamiento ${pad(n)}`;

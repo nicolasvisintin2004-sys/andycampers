@@ -7,17 +7,3 @@ export function log(level: "info" | "warn" | "error", event: string, data: Recor
   else if (level === "warn") console.warn(line);
   else console.log(line);
 }
-
-export async function withRetry<T>(fn: () => Promise<T>, label: string, attempts = 3): Promise<T> {
-  let last: unknown;
-  for (let i = 0; i < attempts; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      last = e;
-      log("warn", `${label}.retry`, { attempt: i + 1, error: String(e) });
-      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 500 * 3 ** i));
-    }
-  }
-  throw last;
-}

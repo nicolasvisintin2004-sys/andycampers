@@ -2,7 +2,7 @@
 
 Landing de una sola página para el **P70 Acero 100%**: entrada con el logo grande que se corre a la barra, **barra fija** con el logo, Instagram, Facebook y WhatsApp, hero con la experiencia y 3 videos que se agrandan, **selector tipo videojuego** (3 niveles de equipamiento × 5 colores, el camper girando 360° sobre una base brújula), qué es el P70 (piezas clave + ficha técnica en HTML, en una sola sección), en acción, formulario de cotización con puntaje de leads y footer. Páginas extra: `/gracias` y `/privacidad`.
 
-**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Framer Motion · Zod. La landing es estática (SSG); los Route Handlers son el formulario (`/api/lead`) y el resumen semanal (`/api/cron/weekly-summary`). Deploy en Netlify, videos en un CDN externo.
+**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Framer Motion · Zod. La landing es estática (SSG); el único Route Handler es el del formulario (`/api/lead`), que solo calcula el puntaje. Deploy en Netlify, videos en un CDN externo.
 
 **Diseño (sale de los flyers de Andrés):** verde bosque `#2E5853` para bloques y botones, durazno `#FBE3C7` de fondo, oliva y la barra grafito `#2F3337` del pie. **Nada naranja en la interfaz** (Andrés trabaja con verde; el naranja queda solo en el producto). Tipografías: Barlow (texto), Barlow Semi Condensed (títulos, tablas, botones) y Archivo extendida itálica (logo y "P70"). Recursos: el bloque verde con el borde en diagonal para los títulos (`slab` en `globals.css`), el subtítulo liviano entre paréntesis, la tabla con filas alternadas de los opcionales, la flecha ↘ en las descargas y el selector en un estudio claro como los renders. Pocas palabras: si algo necesita un cartel para entenderse, está mal resuelto.
 
@@ -36,7 +36,7 @@ Nada se inventa. Todo dato que Andrés no confirmó aparece en el sitio como un 
 - **Clips** para el hero (ruta, off-road, nieve, playa, noche con estrellas, cocina) y para "En acción" (nieve, frenar en curva, estacionando, protecciones).
 - Si Andrés quiere usar las barras de **stats**, sus valores por equipamiento.
 - Si ofrece **financiación** (cambia el puntaje, ver §4).
-- **Credenciales**: Google service account + ID de planilla, Resend, WhatsApp Cloud API, Turnstile, GA4, Meta Pixel y CDN de videos.
+- **Credenciales**: Turnstile, GA4, Meta Pixel y CDN de videos. El formulario no necesita ninguna (no hay planilla ni mails).
 
 **Modo demo.** Mientras `NEXT_PUBLIC_DEMO` no sea `false`, el sitio pide a Google que no lo indexe (la barra de arriba ya no dice "DEMO": muestra los contactos). Con `NEXT_PUBLIC_DEMO=false`, si queda algún dato pendiente **el build falla** y dice cuáles.
 
@@ -134,7 +134,7 @@ Sin CORS el selector funciona igual (usa la URL directa), pero sin precarga en m
 
 ---
 
-## 4. Formulario, puntaje y avisos
+## 4. Formulario, puntaje y WhatsApp
 
 - Preguntas (textos de Andrés): `config/quote-questions.ts`. La primera es el "selector de dificultad" (¿Qué tan aventurero sos?).
 - El equipamiento y el color del selector llegan **precargados** y viajan con el lead. Si la persona cambia el equipamiento en el formulario, el selector lo acompaña.
@@ -154,13 +154,11 @@ Sin CORS el selector funciona igual (usa la URL directa), pero sin precarga en m
 
 | Puntaje | Categoría | Qué pasa |
 |---|---|---|
-| ≥ 70 | Caliente | Aviso inmediato por WhatsApp a Andrés (o email si WhatsApp está apagado/falla) + planilla |
-| 40–69 | Tibio | Planilla + resumen semanal del lunes 9:00 |
-| < 40 | Frío | Solo planilla |
+| ≥ 65 | Caliente | El mensaje de WhatsApp sale con ⭐ adelante |
+| 40–64 | Tibio | El mismo mensaje, sin ⭐ |
+| < 40 | Frío | El mismo mensaje, sin ⭐ |
 
-Si la planilla falla se reintenta 3 veces; si igual falla, el lead completo queda en el log y se manda por email. **Nunca se pierde.** Antispam: honeypot + tiempo mínimo de llenado + Cloudflare Turnstile + límite de envíos por IP (en memoria por instancia: frena ráfagas, no es global).
-
-`/gracias` muestra un mensaje según la categoría (nunca el puntaje), el poster de **su** P70 y el botón de WhatsApp precargado.
+**Sin planilla ni mails (Nico, 17/12).** Al enviar, `/api/lead` valida y solo calcula el puntaje: no guarda nada y en el registro no quedan datos personales. Después `/gracias` abre WhatsApp sola, una vez, con todo escrito (el P70, los opcionales con el total y las respuestas, `mensajeFormulario` en `lib/whatsapp.ts`) para que la persona se lo mande a Andy. Si no se abrió, tiene el botón con el mismo mensaje. El formulario no pide el número: la persona escribe desde su WhatsApp. Antispam: honeypot + tiempo mínimo de llenado + Cloudflare Turnstile + límite de envíos por IP (en memoria por instancia: frena ráfagas, no es global).
 
 ```bash
 npm run dev            # en otra terminal:
@@ -171,43 +169,11 @@ npm run test:leads     # BASE_URL=http://localhost:3000 por defecto
 
 ## 5. Conectar los servicios
 
-### Google Sheets
-1. En [Google Cloud Console](https://console.cloud.google.com/) creá un proyecto y habilitá **Google Sheets API**.
-2. *IAM → Cuentas de servicio → Crear*. En la cuenta: *Claves → Agregar clave → JSON*.
-3. Del JSON: `client_email` → `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `private_key` → `GOOGLE_PRIVATE_KEY` (tal cual, con los `\n`).
-4. Creá la planilla, compartila con ese email como **Editor** y copiá su ID (entre `/d/` y `/edit`) → `GOOGLE_SHEET_ID`.
-5. La pestaña se llama `Leads` (o `GOOGLE_SHEET_TAB`). Los títulos se crean solos con el primer lead: fecha, contacto, puntaje, categoría, **equipamiento y color elegidos**, todas las respuestas, alerta de vehículo, origen, UTMs, página de entrada, ID y **Estado** (para el seguimiento de Andrés).
-
-### Resend (email)
-Cuenta en [resend.com](https://resend.com), verificá `andycampers.com.ar`, creá una API key → `RESEND_API_KEY`. Remitente → `RESEND_FROM`, destinatario(s) → `NOTIFY_EMAIL`.
-
-### WhatsApp Business Cloud API
-1. [Meta for Developers](https://developers.facebook.com/) → app tipo *Business* → producto **WhatsApp**.
-2. Registrá un número emisor (no puede ser el WhatsApp que Andrés ya usa en la app). **Phone number ID** → `WA_PHONE_NUMBER_ID`.
-3. Usuario del sistema en Business Manager con `whatsapp_business_messaging` y token permanente → `WA_ACCESS_TOKEN`.
-4. Plantilla categoría **Utility**, Español (ARG), por ejemplo `lead_caliente` (el orden de las variables importa):
-   ```
-   🔥 Lead caliente: {{1}} ({{2}})
-   Etapa: {{3}}
-   Inversión: {{4}}
-   Plazo: {{5}}
-   Vehículo: {{6}}
-   P70 elegido: {{7}}
-   Responder: {{8}}
-   ```
-5. Aprobada: `WA_TEMPLATE_NAME=lead_caliente`, `WA_RECIPIENT=5493415641103`, `WHATSAPP_ENABLED=true`. Mientras tanto queda en `false` y los avisos van por email.
-
 ### Cloudflare Turnstile
 Cloudflare → *Turnstile → Add site*. Site key → `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, secret → `TURNSTILE_SECRET_KEY`. Sin estas variables el formulario funciona igual (se loguea un aviso).
 
-### Resumen semanal
-`CRON_SECRET` (texto largo aleatorio). `netlify/functions/weekly-summary.mts` corre los **lunes 9:00 de Argentina** (12:00 UTC) y llama a `/api/cron/weekly-summary`, que manda por email los tibios de la semana ordenados por puntaje. Para probarlo:
-```bash
-curl -H "Authorization: Bearer $CRON_SECRET" https://andycampers.com.ar/api/cron/weekly-summary
-```
-
 ### Analítica (GA4 + Meta Pixel)
-`NEXT_PUBLIC_GA4_ID` y `NEXT_PUBLIC_META_PIXEL_ID`. Se cargan después del load (no compiten con el LCP). Eventos, sin datos personales: `select_equipment`, `select_color`, `share_config`, `click_quiero_asi`, `start_quote`, `quote_step_n`, `submit_quote` (con categoría; en el Pixel va como `Lead`), `click_whatsapp`, `click_instagram`, `click_facebook` (barra de arriba) y `open_clip` (videos del hero).
+`NEXT_PUBLIC_GA4_ID` y `NEXT_PUBLIC_META_PIXEL_ID`. Se cargan después del load (no compiten con el LCP). Eventos, sin datos personales: `select_equipment`, `select_color`, `toggle_opcional`, `share_config`, `click_quiero_asi`, `start_quote`, `quote_step_n`, `submit_quote` (con categoría; en el Pixel va como `Lead`), `click_whatsapp`, `click_instagram`, `click_facebook` (barra de arriba) y `open_clip` (videos del hero).
 
 ---
 
@@ -222,7 +188,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://andycampers.com.ar/api/cron
 
 ## 7. Publicar (Netlify)
 
-1. Conectá el repositorio; `netlify.toml` ya define el build (`NEXT_PUBLIC_SITE_URL=$URL npm run build`) y la función programada.
+1. Conectá el repositorio; `netlify.toml` ya define el build (`NEXT_PUBLIC_SITE_URL=$URL npm run build`).
 2. Cargá las variables de `.env.example` (*Site configuration → Environment variables*).
 3. Subí los videos al CDN y definí `NEXT_PUBLIC_MEDIA_BASE_URL`.
 4. Dominio: *Domain management → Add domain* `andycampers.com.ar`.
@@ -233,7 +199,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://andycampers.com.ar/api/cron
 ## 8. Estructura
 
 ```
-app/                 page.tsx (la landing), gracias/, privacidad/, api/lead, api/cron/weekly-summary
+app/                 page.tsx (la landing), gracias/, privacidad/, api/lead
 components/          hero/ (montaje, 3 videos con visor), selector/ (Selector, Stage, Pedestal),
                      p70/ (QueEsP70: piezas clave + ficha), accion/, cotizar/ (puente, formulario, gracias),
                      layout/ (ContactBar: barra fija con contactos, LogoIntro: entrada del logo, Footer, Descargas), descargas/ (piezas de los flyers), ui/, providers/
@@ -242,7 +208,6 @@ content/             media.ts (fotos y videos reales de Andrés), media/ (fotos)
 lib/                 video-switcher.ts (motor A/B), selection.ts, jsonld, analytics, scoring, server/
 public/media/p70/    los 15 videos DEMO + posters (en producción, en el CDN)
 scripts/             generate-placeholder-videos, check-videos, pendientes, test-leads
-netlify/functions/   resumen semanal
 ```
 
 Movimiento y accesibilidad: al entrar solo se mueven la entrada del logo y las fotos del hero; los videos (el camper del selector, "En acción" y los 3 del hero) arrancan recién al tocarlos, y no hay animaciones decorativas en loop. Solo se anima `transform` y `opacity`; en mobile baja la intensidad; con `prefers-reduced-motion` todo queda en su estado final (sin entrada del logo, sin parallax). El scroll es el nativo del navegador (sin scroll suave: en computadoras lentas se sentía pesado). La entrada del logo se ve una vez por carga de la home: el logo grande sale en el HTML y, si el JS no llega, se funde solo a los 2,6 s. El selector y el formulario se usan con teclado (← → equipamiento, ↑ ↓ color; letras A, B, C… eligen opciones del formulario) y lector de pantalla (`radiogroup`).

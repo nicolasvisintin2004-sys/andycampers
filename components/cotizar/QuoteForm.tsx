@@ -7,10 +7,8 @@ import { AnimatePresence, m } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionProvider } from "@/components/providers/Motion";
 import { notaNoCamioneta, preguntas, provincias, tiposVehiculo, type IdOpciones, type PreguntaOpciones, type TipoVehiculo } from "@/config/quote-questions";
-import { normalizeArPhone } from "@/lib/phone";
 import { track } from "@/lib/analytics";
 import { setSeleccion, useSeleccion } from "@/lib/selection";
-import { readAttribution } from "@/components/providers/Attribution";
 import { IconArrow, IconCheck } from "@/components/ui/Icons";
 import { GRACIAS_KEY, mensajeFormulario } from "@/lib/whatsapp";
 
@@ -20,7 +18,8 @@ type Respuestas = Partial<Record<IdOpciones, string>> & {
   comentario?: string;
   vehiculo?: { tipo?: TipoVehiculo; marca?: string; modelo?: string; anio?: string };
 };
-type Contacto = { nombre: string; whatsapp: string; email: string; localidad: string; provincia: string };
+// Sin el número de WhatsApp (Nico, 17/12): la persona le escribe a Andy desde el suyo, así que Andy ya lo tiene
+type Contacto = { nombre: string; email: string; localidad: string; provincia: string };
 
 interface Estado {
   step: number;
@@ -36,7 +35,7 @@ const vacio = (): Estado => ({
   step: 0,
   respuestas: {},
   eqManual: false,
-  contacto: { nombre: "", whatsapp: "", email: "", localidad: "", provincia: "" },
+  contacto: { nombre: "", email: "", localidad: "", provincia: "" },
   consentimiento: false,
   startedAt: Date.now(),
 });
@@ -158,7 +157,6 @@ function QuoteFormInner() {
     const c = s.contacto;
     const errs: Record<string, string> = {};
     if (c.nombre.trim().length < 2) errs.nombre = "Ingresá tu nombre";
-    if (!normalizeArPhone(c.whatsapp)) errs.whatsapp = "Ingresá un celular argentino con código de área (ej. 341 564-1103)";
     if (c.email && !/^\S+@\S+\.\S+$/.test(c.email)) errs.email = "El email no es válido";
     if (c.localidad.trim().length < 2) errs.localidad = "Ingresá tu localidad";
     if (!c.provincia) errs.provincia = "Elegí tu provincia";
@@ -193,10 +191,9 @@ function QuoteFormInner() {
             comentario: r.comentario ?? "",
             vehiculo: { tipo: r.vehiculo?.tipo, marca: r.vehiculo?.marca ?? "", modelo: r.vehiculo?.modelo ?? "", anio: r.vehiculo?.anio ?? "" },
           },
-          contacto: c,
+          contacto: { nombre: c.nombre, email: c.email, localidad: c.localidad, provincia: c.provincia },
           consentimiento: s.consentimiento,
           seleccion: { eq: sel.eq, color: sel.color, elegida: sel.elegida },
-          attrib: readAttribution(),
           turnstileToken: token,
           empresa: honeypot,
           startedAt: s.startedAt,
@@ -327,7 +324,7 @@ function QuoteFormInner() {
 
             {esContacto && (
               <form onSubmit={enviar} noValidate>
-                <Titulo heading={heading}>¡Último paso! ¿Dónde te escribimos?</Titulo>
+                <Titulo heading={heading}>¡Último paso! Tus datos</Titulo>
                 <p className="mt-3 text-stone">Andy te responde por WhatsApp con la cotización de tu P70.</p>
 
                 <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -341,19 +338,7 @@ function QuoteFormInner() {
                       aria-describedby={errores.nombre ? "e-nombre" : undefined}
                     />
                   </Campo>
-                  <Campo id="whatsapp" label="WhatsApp" hint="Con código de área, ej. 341 564-1103" error={errores.whatsapp}>
-                    <input
-                      id="f-whatsapp"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel-national"
-                      value={s.contacto.whatsapp}
-                      onChange={(e) => setS((x) => ({ ...x, contacto: { ...x.contacto, whatsapp: e.target.value } }))}
-                      aria-invalid={!!errores.whatsapp}
-                      aria-describedby={errores.whatsapp ? "e-whatsapp" : "h-whatsapp"}
-                    />
-                  </Campo>
-                  <Campo id="email" label="Email (opcional)" error={errores.email}>
+                  <Campo id="email" label="Email (opcional)" error={errores.email} className="sm:col-span-2">
                     <input
                       id="f-email"
                       type="email"

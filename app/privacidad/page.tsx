@@ -46,17 +46,17 @@ export default function PrivacidadPage() {
             <section>
               <h2>Qué datos juntamos</h2>
               <p>
-                Cuando completás el formulario de cotización: nombre, WhatsApp, email (opcional), localidad y provincia, las respuestas sobre
-                tu forma de viajar y tu compra, el vehículo con el que remolcarías el camper y la configuración que armaste (equipamiento y
-                color). También registramos de qué página o campaña llegaste (parámetros UTM) para saber qué funciona.
+                Cuando completás el formulario de cotización: nombre, email (opcional), localidad y provincia, las respuestas sobre tu forma
+                de viajar y tu compra, el vehículo con el que remolcarías el camper y la configuración que armaste (equipamiento, color y
+                opcionales).
               </p>
             </section>
 
             <section>
               <h2>Para qué los usamos</h2>
               <p>
-                Solo para responder tu consulta, prepararte una cotización y hacer el seguimiento comercial. No vendemos ni cedemos tus datos.
-                Se guardan en una planilla de uso interno y se usan herramientas de terceros para enviar avisos (correo y WhatsApp Business).
+                Con esos datos se arma un mensaje de WhatsApp que nos mandás vos al terminar el formulario: el sitio no los guarda. Los usamos
+                solo para responder tu consulta, prepararte una cotización y hacer el seguimiento comercial. No vendemos ni cedemos tus datos.
               </p>
             </section>
 

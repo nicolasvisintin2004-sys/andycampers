@@ -1,6 +1,7 @@
 /**
  * Prueba de punta a punta del formulario: manda un lead de cada categoría
  * (más un caso con SUV, uno inválido y uno de spam) a /api/lead y verifica la respuesta.
+ * Desde el 17/12 /api/lead no guarda nada (sin planilla ni mails): solo devuelve la categoría para la ⭐.
  * Uso: npm run dev   (en otra terminal)   →   npm run test:leads
  * Con BASE_URL=https://... se puede correr contra el sitio publicado.
  */
@@ -19,10 +20,9 @@ const base = (over = {}) => ({
     vehiculo: { tipo: "camioneta", marca: "Toyota", modelo: "Hilux", anio: "2022" },
     ...over.respuestas,
   },
-  contacto: { nombre: "Prueba Test", whatsapp: "0341 15 564-1103", email: "", localidad: "Rosario", provincia: "Santa Fe", ...over.contacto },
+  contacto: { nombre: "Prueba Test", email: "", localidad: "Rosario", provincia: "Santa Fe", ...over.contacto },
   consentimiento: true,
   seleccion: { eq: 3, color: "c5", elegida: true, ...over.seleccion },
-  attrib: { utm_source: "test", utm_medium: "script", landing: "/" },
   startedAt: Date.now() - 60_000,
   ...over.extra,
 });
@@ -47,7 +47,7 @@ const casos = [
     body: base({ respuestas: { vehiculo: { tipo: "suv", marca: "Jeep", modelo: "Compass", anio: "2021" } } }),
     esperado: { status: 200, categoria: "caliente" },
   },
-  { nombre: "WhatsApp inválido", body: base({ contacto: { whatsapp: "123" } }), esperado: { status: 400 } },
+  { nombre: "nombre vacío", body: base({ contacto: { nombre: "" } }), esperado: { status: 400 } },
   { nombre: "color inexistente", body: base({ seleccion: { color: "fucsia" } }), esperado: { status: 400 } },
   { nombre: "honeypot (spam)", body: base({ extra: { empresa: "bot s.a." } }), esperado: { status: 200, categoria: "frio" } },
 ];

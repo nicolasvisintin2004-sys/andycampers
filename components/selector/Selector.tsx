@@ -380,8 +380,12 @@ const opcionalesTxt = (n: number) => `${n} ${n === 1 ? "opcional" : "opcionales"
 /** Renglones blancos y grises, como los folletos y las preguntas frecuentes (Andrés). */
 const renglon = (i: number) => (i % 2 ? "bg-[#d9d9d9]" : "bg-white");
 
-/** El nombre y el precio. Con opcionales tildados, el precio es el total y abajo dice de dónde sale. */
-function Cabecera({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null }) {
+/**
+ * El nombre y el precio. Con opcionales tildados, el precio es el total y abajo dice de dónde sale.
+ * `soloNivel` (hoja del celu): el precio del nivel y nada más; el total va abajo, fijo. Así, al tildar el primero, la
+ * lista no baja un renglón (en el iPhone eso dejaba la fila tocada mal pintada, Nico 17/12).
+ */
+function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null; soloNivel?: boolean }) {
   return (
     <div key={eq.n} className="fade-up">
       <p className="font-cond text-[2.6rem] leading-none font-semibold text-forest uppercase">{nombre(eq)}</p>
@@ -390,8 +394,8 @@ function Cabecera({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipam
           <Missing label={eq.precio} compact short="precio" />
         ) : (
           <>
-            <p className="tabular font-cond text-[1.65rem] leading-none font-light">{precioFlyer(total ?? eq.precio)}</p>
-            {extras.length > 0 && (
+            <p className="tabular font-cond text-[1.65rem] leading-none font-light">{precioFlyer(soloNivel ? eq.precio : (total ?? eq.precio))}</p>
+            {!soloNivel && extras.length > 0 && (
               <p className="tabular mt-1 text-[0.9rem] text-stone">
                 {nombre(eq)} {precioFlyer(eq.precio)} + {opcionalesTxt(extras.length)}
               </p>
@@ -496,15 +500,16 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
 /** "Rumbo + 2 opcionales · U$D 27.453.-": va en la barra de abajo del celu y en la hoja. */
 function Resumen({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null }) {
   return (
-    <p className="flex max-w-full items-center gap-2">
-      <span className="font-cond text-[1.05rem] leading-none font-semibold uppercase">
+    // En un renglón siempre (hasta en 320 px): si pasara a dos, la barra de la hoja cambiaría de alto al tildar
+    <p className="flex max-w-full items-center gap-2 whitespace-nowrap">
+      <span className="font-cond text-[min(1.05rem,4.6vw)] leading-none font-semibold uppercase">
         {nombre(eq)}
         {extras.length > 0 && ` + ${opcionalesTxt(extras.length)}`}
       </span>
       {isPending(eq.precio) ? (
         <Missing label={eq.precio} compact short="precio" />
       ) : (
-        <span className={`tabular font-cond text-[1.05rem] leading-none ${extras.length ? "font-semibold" : "font-light"}`}>{precioFlyer(total ?? eq.precio)}</span>
+        <span className={`tabular font-cond text-[min(1.05rem,4.6vw)] leading-none ${extras.length ? "font-semibold" : "font-light"}`}>{precioFlyer(total ?? eq.precio)}</span>
       )}
     </p>
   );
@@ -672,8 +677,9 @@ function Sheet({
             <IconClose className="size-5" />
           </button>
         </div>
-        <div className="min-h-0 overflow-y-auto px-5 pb-5 sm:px-6">
-          <Cabecera eq={eq} extras={extras} total={total} />
+        {/* Abajo, lugar fijo para el aviso que flota sobre la lista: así la lista no cambia de alto al tildar el primero */}
+        <div className={`min-h-0 overflow-y-auto px-5 sm:px-6 ${eq.n < equipamientos.length ? "pb-32" : "pb-5"}`}>
+          <Cabecera eq={eq} extras={extras} total={total} soloNivel />
           <div className="mt-5">
             <Lista eq={eq} elegidos={elegidos} onTildar={onTildar} />
           </div>
@@ -681,8 +687,17 @@ function Sheet({
             <IconShare className="size-5" /> <span><ConP70 texto="Compartir mi P70" /></span>
           </button>
         </div>
-        <div className="shrink-0 border-t border-ink/10 bg-white px-5 pt-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-18px_rgb(22_24_27/0.5)] sm:px-6">
-          <Aviso eq={eq} extras={extras} onVer={onVer} className="mb-2.5" />
+        <div
+          className={`relative shrink-0 border-t bg-white px-5 pt-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] sm:px-6 ${
+            extras.length ? "border-transparent" : "border-ink/10 shadow-[0_-10px_30px_-18px_rgb(22_24_27/0.5)]"
+          }`}
+        >
+          {/* El aviso se ve pegado arriba de la barra, pero flota (no la agranda): si la agrandara, la lista se achicaría de golpe */}
+          {extras.length > 0 && (
+            <div className="absolute inset-x-0 bottom-full border-t border-ink/10 bg-white px-5 pt-2.5 shadow-[0_-10px_30px_-18px_rgb(22_24_27/0.5)] sm:px-6">
+              <Aviso eq={eq} extras={extras} onVer={onVer} />
+            </div>
+          )}
           <Resumen eq={eq} extras={extras} total={total} />
           <button
             type="button"

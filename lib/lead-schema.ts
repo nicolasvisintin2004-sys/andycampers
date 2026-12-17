@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { preguntas, provincias, tiposVehiculo } from "@/config/quote-questions";
 import { colores, equipamientos } from "@/config/p70";
-import { normalizeArPhone } from "@/lib/phone";
 
 /** IDs válidos por pregunta, sacados de config/quote-questions.ts. */
 const opcionesDe = (id: string) => {
@@ -36,11 +35,6 @@ export const leadSchema = z.object({
   }),
   contacto: z.object({
     nombre: texto(80).min(2, "Ingresá tu nombre"),
-    whatsapp: z
-      .string()
-      .trim()
-      .max(30)
-      .refine((v) => normalizeArPhone(v) !== null, "Ingresá un celular argentino válido, con código de área"),
     email: z.union([z.literal(""), z.string().trim().max(120).email("El email no es válido")]).optional().default(""),
     localidad: texto(80).min(2, "Ingresá tu localidad"),
     provincia: z.enum(provincias),
@@ -54,16 +48,6 @@ export const leadSchema = z.object({
       elegida: z.boolean().optional().default(false),
     })
     .optional(),
-  attrib: z
-    .object({
-      utm_source: texto(120).optional(),
-      utm_medium: texto(120).optional(),
-      utm_campaign: texto(160).optional(),
-      landing: texto(200).optional(),
-      referrer: texto(200).optional(),
-    })
-    .optional()
-    .default({}),
   turnstileToken: z.string().max(4096).optional(),
   /** Honeypot: un humano nunca lo completa. */
   empresa: z.string().max(200).optional(),
