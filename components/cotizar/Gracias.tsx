@@ -13,17 +13,25 @@ import { TextoStrong } from "@/components/ui/Strong";
 
 const mensajes: Record<string, { titulo: string; texto: string }> = {
   // Ahora todos escriben ellos por WhatsApp (Andrés, 14/12)
-  caliente: { titulo: "Escribinos por WhatsApp y te respondemos hoy.", texto: "Ya tenemos tu configuración y tus respuestas." },
-  tibio: { titulo: "Te escribimos en estos días.", texto: "Andy revisa tu configuración y te contacta por WhatsApp con la cotización." },
-  frio: { titulo: "Gracias por contarnos.", texto: "Cuando quieras avanzar, escribinos por WhatsApp: Andy te asesora sin compromiso." },
+  // Desde el 17/12 a Andy le llega solo lo que la persona manda por WhatsApp (sin planilla ni mail): a todos se les pide que lo manden
+  caliente: { titulo: "Mandale el mensaje a Andy por WhatsApp.", texto: "Ya está todo escrito: tu P70 y tus respuestas. Si no se abrió solo, tocá el botón." },
+  tibio: { titulo: "Mandale el mensaje a Andy por WhatsApp.", texto: "Ya está todo escrito: tu P70 y tus respuestas. Si no se abrió solo, tocá el botón." },
+  frio: { titulo: "Mandale el mensaje a Andy por WhatsApp.", texto: "Ya está todo escrito: tu P70 y tus respuestas. Si no se abrió solo, tocá el botón." },
 };
 
 /** Pantalla de gracias: mensaje según la categoría (nunca el puntaje) + SU P70. */
 export function Gracias() {
-  const [d, setD] = useState<{ categoria?: string; eq?: number; color?: string } | null>(null);
+  const [d, setD] = useState<{ categoria?: string; eq?: number; color?: string; opcionales?: string[]; mensaje?: string; abrir?: boolean } | null>(null);
   useEffect(() => {
     try {
-      setD(JSON.parse(sessionStorage.getItem(GRACIAS_KEY) ?? "{}"));
+      const guardado = JSON.parse(sessionStorage.getItem(GRACIAS_KEY) ?? "{}");
+      setD(guardado);
+      // Recién enviado el formulario: abre WhatsApp con el mensaje armado, una sola vez (al volver atrás no se repite)
+      if (guardado.abrir && typeof guardado.mensaje === "string") {
+        sessionStorage.setItem(GRACIAS_KEY, JSON.stringify({ ...guardado, abrir: false }));
+        track("click_whatsapp", { ubicacion: "gracias_auto", categoria: guardado.categoria });
+        window.location.assign(waLink(guardado.mensaje));
+      }
     } catch {
       setD({});
     }
@@ -31,7 +39,8 @@ export function Gracias() {
 
   const eq = getEq(d?.eq)?.n;
   const color = getColor(d?.color)?.id;
-  const sel = eq && color ? { eq, color } : undefined;
+  // Los opcionales del configurador van solo en el mensaje de WhatsApp (Nico, 17/12)
+  const sel = eq && color ? { eq, color, opcionales: Array.isArray(d?.opcionales) ? d.opcionales : [] } : undefined;
   const m = mensajes[d?.categoria ?? ""] ?? mensajes.tibio;
   const ci = colores.findIndex((c) => c.id === color);
 
@@ -49,7 +58,7 @@ export function Gracias() {
 
             <div className="mt-10 flex flex-wrap gap-3">
               <a
-                href={waLink(mensajeGracias(sel, d?.categoria === "caliente"))}
+                href={waLink(d?.mensaje || mensajeGracias(sel, d?.categoria === "caliente"))}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("click_whatsapp", { ubicacion: "gracias", categoria: d?.categoria })}

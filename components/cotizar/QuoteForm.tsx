@@ -12,7 +12,7 @@ import { track } from "@/lib/analytics";
 import { setSeleccion, useSeleccion } from "@/lib/selection";
 import { readAttribution } from "@/components/providers/Attribution";
 import { IconArrow, IconCheck } from "@/components/ui/Icons";
-import { GRACIAS_KEY } from "@/lib/whatsapp";
+import { GRACIAS_KEY, mensajeFormulario } from "@/lib/whatsapp";
 
 const STORAGE = "p70:cotizacion:v1";
 
@@ -210,7 +210,9 @@ function QuoteFormInner() {
         return;
       }
       track("submit_quote", { categoria: json.categoria, equipamiento: sel.eq, color: sel.color });
-      sessionStorage.setItem(GRACIAS_KEY, JSON.stringify({ categoria: json.categoria, eq: sel.eq, color: sel.color }));
+      // El mensaje de WhatsApp con todo escrito: la pantalla de gracias lo abre sola (Nico, 17/12: sin planilla ni mail)
+      const mensaje = mensajeFormulario(sel, { respuestas: r, contacto: c }, json.categoria === "caliente");
+      sessionStorage.setItem(GRACIAS_KEY, JSON.stringify({ categoria: json.categoria, eq: sel.eq, color: sel.color, opcionales: sel.opcionales, mensaje, abrir: true }));
       localStorage.removeItem(STORAGE);
       router.push("/gracias");
     } catch {
@@ -434,6 +436,7 @@ function QuoteFormInner() {
                 >
                   {enviando ? "Enviando…" : "Enviar y pedir cotización"} <IconArrow className="size-5" />
                 </button>
+                <p className="mt-3 text-[0.95rem] text-stone">Al enviar se abre tu WhatsApp con todo escrito, para que se lo mandes a Andy.</p>
               </form>
             )}
           </m.div>

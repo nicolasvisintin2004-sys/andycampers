@@ -2,13 +2,26 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { colores, equipamientos, hexColor, incluidos, nombreColor, nombreEq, nuevosEn, videoSelector, type Equipamiento } from "@/config/p70";
+import {
+  colores,
+  equipamientoDeSerie,
+  equipamientos,
+  hexColor,
+  incluidos,
+  itemsEquipamiento,
+  nombreColor,
+  nombreEq,
+  nuevosEn,
+  videoSelector,
+  type Equipamiento,
+  type ItemEquipamiento,
+} from "@/config/p70";
 import { isPending } from "@/lib/pending";
-import { ciclarColor, ciclarEq, linkCompartir, setSeleccion, useSeleccion } from "@/lib/selection";
+import { alternarOpcional, ciclarColor, ciclarEq, linkCompartir, setSeleccion, useSeleccion } from "@/lib/selection";
 import { track } from "@/lib/analytics";
 import { blip, haptic, setSound, soundEnabled } from "@/lib/ui-sound";
 import { Missing } from "@/components/ui/Missing";
-import { IconShare, IconSound, IconSoundOff, IconChevron, IconClose } from "@/components/ui/Icons";
+import { IconShare, IconSound, IconSoundOff, IconChevron, IconClose, IconCheck } from "@/components/ui/Icons";
 import { Stage, type StageHandle } from "./Stage";
 import { ConP70 } from "@/components/ui/LogoP70";
 import { TextoStrong } from "@/components/ui/Strong";
@@ -55,6 +68,9 @@ export function Selector() {
   const [montado, setMontado] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const eq = equipamientos.find((e) => e.n === sel.eq) ?? equipamientos[0];
+  // Configurador (Andrés, 16/12): lo que el nivel no trae se tilda aparte y el precio cambia solo.
+  const extras = itemsEquipamiento.filter((o) => o.desde > eq.n && sel.opcionales.includes(o.nombre));
+  const total = isPending(eq.precio) ? null : eq.precio + extras.reduce((t, o) => t + o.precio, 0);
 
   useEffect(() => setSoundState(soundEnabled()), []);
   useEffect(() => setMontado(true), []);
@@ -120,6 +136,14 @@ export function Selector() {
     if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4 && performance.now() - s.t < 700) {
       elegir({ eq: ciclarEq(sel.eq, dx < 0 ? 1 : -1) }, "swipe");
     }
+  };
+
+  const tildar = (o: ItemEquipamiento) => {
+    const on = !sel.opcionales.includes(o.nombre);
+    alternarOpcional(o.nombre);
+    blip("select");
+    haptic();
+    track("toggle_opcional", { equipamiento: sel.eq, opcional: o.nombre, tildado: on });
   };
 
   const quieroAsi = () => {
@@ -203,10 +227,13 @@ export function Selector() {
 
       <div className="relative flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(270px,310px)_1fr] lg:gap-10 lg:px-10 lg:pb-7">
         {/* Detalle del nivel (desktop) */}
+        {/* El nombre y el precio quedan fijos arriba: al tildar opcionales más abajo, el precio se ve cambiar */}
         <aside className="relative z-10 hidden min-h-0 flex-col justify-center lg:flex" aria-label="Detalle del nivel">
-          <div className="min-h-0 overflow-y-auto pr-2">
-            <Detalle eq={eq} />
+          <Cabecera eq={eq} extras={extras} total={total} />
+          <div className="mt-5 min-h-0 overflow-y-auto pr-2">
+            <Lista eq={eq} elegidos={sel.opcionales} onTildar={tildar} />
           </div>
+          <Aviso eq={eq} extras={extras} onVer={(n) => elegir({ eq: n })} className="mt-4" />
           <Ctas onQuiero={quieroAsi} onShare={compartir} />
         </aside>
 
@@ -234,8 +261,13 @@ export function Selector() {
             aria-haspopup="dialog"
             className="group corte-ini mx-4 mt-4 flex min-h-12 bg-forest p-[2px] active:scale-[0.98] sm:mx-6 lg:hidden"
           >
-            <span className="corte-ini inline-flex w-full items-center justify-center gap-2 bg-white/90 px-4 font-semibold text-forest transition-colors group-hover:bg-white">
-              Ver qué incluye <span className="uppercase">{nombre(eq)}</span> <IconChevron className="size-4 rotate-180" />
+            {/* Con lo que el nivel no trae, el mismo botón abre también los opcionales (Andrés, 16/12) */}
+            <span className="corte-ini inline-flex w-full items-center justify-center gap-2 bg-white/90 px-4 py-1.5 text-center leading-tight font-semibold text-forest transition-colors group-hover:bg-white">
+              <span>
+                Ver qué incluye <span className="uppercase">{nombre(eq)}</span>
+                {eq.n < equipamientos.length && " y sumá opcionales"}
+              </span>
+              <IconChevron className="size-4 shrink-0 rotate-180" />
             </span>
           </button>
         </div>
@@ -251,14 +283,7 @@ export function Selector() {
             }`}
             aria-hidden={!barVisible}
           >
-            <p className="flex max-w-full items-center gap-2">
-              <span className="font-cond text-[1.05rem] leading-none font-semibold uppercase">{nombre(eq)}</span>
-              {isPending(eq.precio) ? (
-                <Missing label={eq.precio} compact short="precio" />
-              ) : (
-                <span className="tabular font-cond text-[1.05rem] leading-none font-light">{precioFlyer(eq.precio)}</span>
-              )}
-            </p>
+            <Resumen eq={eq} extras={extras} total={total} />
             {/* "Qué incluye" como botón a la vista, al lado del CTA (Andrés, 16/11) */}
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button
@@ -288,7 +313,21 @@ export function Selector() {
           document.body,
         )}
 
-      {sheet && createPortal(<Sheet eq={eq} onClose={() => setSheet(false)} onQuiero={quieroAsi} onShare={compartir} />, document.body)}
+      {sheet &&
+        createPortal(
+          <Sheet
+            eq={eq}
+            extras={extras}
+            total={total}
+            elegidos={sel.opcionales}
+            onTildar={tildar}
+            onVer={(n) => elegir({ eq: n })}
+            onClose={() => setSheet(false)}
+            onQuiero={quieroAsi}
+            onShare={compartir}
+          />,
+          document.body,
+        )}
 
       {toast && (
         <p role="status" className="fixed top-[calc(var(--bar-h)+1rem)] left-1/2 z-[60] max-w-[92vw] -translate-x-1/2 truncate bg-ink px-4 py-3 text-sm font-semibold text-bone shadow-[0_8px_24px_-12px_rgb(0_0_0/0.6)]">
@@ -335,9 +374,14 @@ function Niveles({ active, onPick, onPrime }: { active: number; onPick: (n: numb
   );
 }
 
-/* ───────────────────────── Detalle del nivel ───────────────────────── */
+/* ───────────────────────── Detalle del nivel y configurador ───────────────────────── */
 
-function Detalle({ eq }: { eq: Equipamiento }) {
+const opcionalesTxt = (n: number) => `${n} ${n === 1 ? "opcional" : "opcionales"}`;
+/** Renglones blancos y grises, como los folletos y las preguntas frecuentes (Andrés). */
+const renglon = (i: number) => (i % 2 ? "bg-[#d9d9d9]" : "bg-white");
+
+/** El nombre y el precio. Con opcionales tildados, el precio es el total y abajo dice de dónde sale. */
+function Cabecera({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null }) {
   return (
     <div key={eq.n} className="fade-up">
       <p className="font-cond text-[2.6rem] leading-none font-semibold text-forest uppercase">{nombre(eq)}</p>
@@ -345,7 +389,14 @@ function Detalle({ eq }: { eq: Equipamiento }) {
         {isPending(eq.precio) ? (
           <Missing label={eq.precio} compact short="precio" />
         ) : (
-          <p className="tabular font-cond text-[1.65rem] leading-none font-light">{precioFlyer(eq.precio)}</p>
+          <>
+            <p className="tabular font-cond text-[1.65rem] leading-none font-light">{precioFlyer(total ?? eq.precio)}</p>
+            {extras.length > 0 && (
+              <p className="tabular mt-1 text-[0.9rem] text-stone">
+                {nombre(eq)} {precioFlyer(eq.precio)} + {opcionalesTxt(extras.length)}
+              </p>
+            )}
+          </>
         )}
       </div>
       {/* La descripción de una línea todavía no llegó: el renglón no se muestra hasta que esté (sin cartel rojo, pedido de Nico del 30/11) */}
@@ -354,49 +405,123 @@ function Detalle({ eq }: { eq: Equipamiento }) {
           <p>{eq.descripcion}</p>
         </div>
       )}
-      <Incluye eq={eq} className="mt-5" />
     </div>
   );
 }
 
 /**
- * La lista entera del nivel: primero lo que trae del nivel anterior y al final,
- * marcado, lo que suma este (Andrés: "que se note que se agregaron").
+ * El "cuadro combinado" de Andrés (audios del 16/12): arriba lo de serie en los tres modelos, después Rumbo, Terra
+ * (todo lo de Rumbo + 8) y Cima. Lo que el nivel elegido trae lleva el tilde verde; lo que no trae, un cuadradito
+ * para tildarlo y su precio. Así no se puede tildar algo que ya viene.
  */
-function Incluye({ eq, className = "" }: { eq: Equipamiento; className?: string }) {
-  const anterior = equipamientos.find((e) => e.n === eq.n - 1);
-  const todos = incluidos(eq.n);
-  const nuevos = nuevosEn(eq.n).length;
+function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[]; onTildar: (o: ItemEquipamiento) => void }) {
+  const completo = eq.n === equipamientos.length;
+  const grupos: { id: string; titulo: string; sub: string; items: { nombre: string; detalle?: string; precio: number; desde: number }[] }[] = [
+    { id: "serie", titulo: "Equipamiento incluido de serie en los tres modelos", sub: "", items: equipamientoDeSerie.map((n) => ({ nombre: n, precio: 0, desde: 0 })) },
+    ...equipamientos.map((e) => {
+      const ant = equipamientos.find((x) => x.n === e.n - 1);
+      const suma = nuevosEn(e.n);
+      return { id: `n${e.n}`, titulo: nombre(e), sub: ant ? `Todo lo de ${nombre(ant)} + ${suma.length}` : `${suma.length} equipamientos`, items: suma };
+    }),
+  ];
   return (
-    <div className={className}>
-      <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase">Incluye {todos.length} equipamientos</p>
-      {anterior && (
-        <p className="text-[0.9rem] text-stone">
-          Todo lo de {nombre(anterior)} y <span className="font-semibold text-forest">{nuevos} más</span>
-        </p>
-      )}
-      <ul className="mt-2 space-y-1">
-        {todos.map((o, i) => {
-          const suma = anterior && o.desde === eq.n;
-          return (
-            <li
-              key={o.nombre}
-              className={`text-[0.98rem] leading-snug ${suma ? "fade-up border-l-2 border-forest bg-forest/10 py-1 pr-2 pl-2.5 font-semibold" : anterior ? "pl-3 text-ink/70" : ""}`}
-              style={suma ? ({ "--d": `${(i - todos.length + nuevos) * 40}ms` } as React.CSSProperties) : undefined}
-            >
-              {suma && (
-                <span className="mr-1.5 bg-forest px-1 py-px align-[0.1em] font-cond text-[0.72rem] font-semibold tracking-wide text-white uppercase">
-                  Suma {nombre(eq)}
-                </span>
-              )}
-              {o.nombre}
-              {o.detalle && (!anterior || suma) && <span className="block text-[0.86rem] font-normal text-stone">{o.detalle}</span>}
-            </li>
-          );
-        })}
-      </ul>
+    <div key={eq.n} className="fade-up">
+      <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase">
+        Incluye {incluidos(eq.n).length} equipamientos
+        <span className="block font-sans text-[0.9rem] font-normal text-stone normal-case">Más los {equipamientoDeSerie.length} de serie que traen los tres modelos</span>
+      </p>
+      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.86rem] text-stone">
+        <span className="inline-flex items-center gap-1">
+          <IconCheck className="size-4 text-forest" /> Viene de fábrica
+        </span>
+        {completo ? (
+          <span>{nombre(eq)} ya trae todo</span>
+        ) : (
+          <span className="inline-flex items-center gap-1">
+            <span aria-hidden className="size-3.5 bg-white ring-[1.5px] ring-ink/45" /> Tocalo para sumarlo aparte
+          </span>
+        )}
+      </p>
+      {grupos.map((g) => (
+        <section key={g.id} className="mt-4" aria-label={g.titulo}>
+          <h3 className="flex items-baseline justify-between gap-2 border-b-2 border-forest pb-1">
+            <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">{g.titulo}</span>
+            {g.sub && <span className="shrink-0 font-cond text-[0.92rem] text-stone">{g.sub}</span>}
+          </h3>
+          <ul>
+            {g.items.map((o, i) => {
+              const detalle = o.detalle;
+              if (o.desde <= eq.n) {
+                return (
+                  <li key={o.nombre} className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
+                    <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
+                    <span className="text-[0.95rem] leading-snug">
+                      {o.nombre}
+                      {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}
+                    </span>
+                  </li>
+                );
+              }
+              const on = elegidos.includes(o.nombre);
+              const item = o as ItemEquipamiento;
+              return (
+                <li key={o.nombre} className={on ? "bg-[#d5e3df] shadow-[inset_3px_0_0_var(--color-forest)]" : renglon(i)}>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    onClick={() => onTildar(item)}
+                    className="flex w-full items-start gap-2.5 px-2.5 py-1.5 text-left transition-colors hover:bg-forest/10"
+                  >
+                    <span aria-hidden className={`mt-0.5 grid size-[1.1rem] shrink-0 place-items-center ${on ? "bg-forest text-white" : "bg-white ring-[1.5px] ring-ink/45"}`}>
+                      {on && <IconCheck className="size-3.5" />}
+                    </span>
+                    <span className={`flex-1 text-[0.95rem] leading-snug ${on ? "font-semibold" : ""}`}>
+                      {o.nombre}
+                      {detalle && <span className="block text-[0.82rem] font-normal text-stone">{detalle}</span>}
+                    </span>
+                    <span className="tabular shrink-0 font-cond text-[0.98rem] font-semibold text-forest">+U$D&nbsp;{usd.format(o.precio)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
       {eq.stats && equipamientos.every((e) => e.stats) && <Stats stats={eq.stats} />}
     </div>
+  );
+}
+
+/** "Rumbo + 2 opcionales · U$D 27.453.-": va en la barra de abajo del celu y en la hoja. */
+function Resumen({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null }) {
+  return (
+    <p className="flex max-w-full items-center gap-2">
+      <span className="font-cond text-[1.05rem] leading-none font-semibold uppercase">
+        {nombre(eq)}
+        {extras.length > 0 && ` + ${opcionalesTxt(extras.length)}`}
+      </span>
+      {isPending(eq.precio) ? (
+        <Missing label={eq.precio} compact short="precio" />
+      ) : (
+        <span className={`tabular font-cond text-[1.05rem] leading-none ${extras.length ? "font-semibold" : "font-light"}`}>{precioFlyer(total ?? eq.precio)}</span>
+      )}
+    </p>
+  );
+}
+
+/** Si tildó algo que un nivel más completo ya trae de fábrica, se lo avisa (propuesta del 16/12). */
+function Aviso({ eq, extras, onVer, className = "" }: { eq: Equipamiento; extras: ItemEquipamiento[]; onVer: (n: number) => void; className?: string }) {
+  if (!extras.length) return null;
+  const sup = equipamientos.find((e) => e.n === Math.max(...extras.map((o) => o.desde)));
+  if (!sup || sup.n <= eq.n || isPending(sup.precio)) return null;
+  return (
+    <p className={`border-l-2 border-forest bg-white px-3 py-2 text-[0.88rem] leading-snug text-ink/80 ${className}`}>
+      {nombre(sup)} ya trae {extras.length === 1 ? "este opcional" : `estos ${extras.length}`} de fábrica, por {precioFlyer(sup.precio)}{" "}
+      <button type="button" onClick={() => onVer(sup.n)} className="font-semibold text-forest underline underline-offset-2">
+        Ver {nombre(sup)}
+      </button>
+    </p>
   );
 }
 
@@ -487,7 +612,27 @@ function Colores({ active, onPick, onPrime }: { active: string; onPick: (id: str
 
 /* ───────────────────────── Hoja inferior (mobile) ───────────────────────── */
 
-function Sheet({ eq, onClose, onQuiero, onShare }: { eq: Equipamiento; onClose: () => void; onQuiero: () => void; onShare: () => void }) {
+function Sheet({
+  eq,
+  extras,
+  total,
+  elegidos,
+  onTildar,
+  onVer,
+  onClose,
+  onQuiero,
+  onShare,
+}: {
+  eq: Equipamiento;
+  extras: ItemEquipamiento[];
+  total: number | null;
+  elegidos: string[];
+  onTildar: (o: ItemEquipamiento) => void;
+  onVer: (n: number) => void;
+  onClose: () => void;
+  onQuiero: () => void;
+  onShare: () => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -509,22 +654,44 @@ function Sheet({ eq, onClose, onQuiero, onShare }: { eq: Equipamiento; onClose: 
   return (
     <div className="fixed inset-0 z-[70] lg:hidden">
       <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={close} className={`absolute inset-0 bg-ink/50 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
+      {/* La lista se desliza y abajo queda fijo el total con "Lo quiero así": al tildar se ve cambiar el precio */}
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={`Qué incluye ${nombre(eq)}`}
         tabIndex={-1}
-        className={`absolute inset-x-0 bottom-0 max-h-[80svh] overflow-y-auto bg-paper px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink transition-transform duration-300 ease-[var(--ease-out-expo)] outline-none sm:px-6 ${
+        className={`absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col bg-paper text-ink transition-transform duration-300 ease-[var(--ease-out-expo)] outline-none ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-ink/15" aria-hidden />
-        <button type="button" onClick={close} aria-label="Cerrar" className="absolute top-2 right-2 grid size-11 place-items-center text-stone hover:text-ink">
-          <IconClose className="size-5" />
-        </button>
-        <Detalle eq={eq} />
-        <Ctas onQuiero={onQuiero} onShare={onShare} />
+        {/* La manija y la cruz quedan fijas arriba: si no, la cruz tapaba la lista al deslizarla */}
+        <div className="relative h-8 shrink-0">
+          <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-ink/15" aria-hidden />
+          <button type="button" onClick={close} aria-label="Cerrar" className="absolute top-0.5 right-2 grid size-11 place-items-center text-stone hover:text-ink">
+            <IconClose className="size-5" />
+          </button>
+        </div>
+        <div className="min-h-0 overflow-y-auto px-5 pb-5 sm:px-6">
+          <Cabecera eq={eq} extras={extras} total={total} />
+          <div className="mt-5">
+            <Lista eq={eq} elegidos={elegidos} onTildar={onTildar} />
+          </div>
+          <button type="button" onClick={onShare} className="mt-4 inline-flex min-h-11 items-center gap-2.5 px-1 font-semibold text-ink/75 transition-colors hover:text-ink">
+            <IconShare className="size-5" /> <span><ConP70 texto="Compartir mi P70" /></span>
+          </button>
+        </div>
+        <div className="shrink-0 border-t border-ink/10 bg-white px-5 pt-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-18px_rgb(22_24_27/0.5)] sm:px-6">
+          <Aviso eq={eq} extras={extras} onVer={onVer} className="mb-2.5" />
+          <Resumen eq={eq} extras={extras} total={total} />
+          <button
+            type="button"
+            onClick={onQuiero}
+            className="corte-fin mt-2 inline-flex min-h-12 w-full items-center justify-center bg-forest px-3 font-semibold text-white transition-colors hover:bg-forest-deep active:scale-[0.98]"
+          >
+            Lo quiero así
+          </button>
+        </div>
       </div>
     </div>
   );

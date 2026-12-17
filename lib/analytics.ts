@@ -15,6 +15,7 @@ declare global {
 export type EventName =
   | "select_equipment"
   | "select_color"
+  | "toggle_opcional"
   | "share_config"
   | "click_quiero_asi"
   | "start_quote"

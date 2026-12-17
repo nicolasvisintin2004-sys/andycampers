@@ -10,8 +10,13 @@ import { falta, isPending, type Maybe } from "@/lib/pending";
 
 /* ───────────────────────── Precio ───────────────────────── */
 
-/** Sobre esto se suman los equipamientos de cada nivel (audio de Andrés del 4/11). Cada nivel tiene su precio. */
-export const precioBase = 17500;
+/** Sobre esto se suman los equipamientos de cada nivel (audio de Andrés del 4/11). Cada nivel tiene su precio.
+ *  16.500 desde el 16/12 (antes 17.500): con el recargo de abajo da justo los precios nuevos que pasó Andrés
+ *  (Rumbo 25.133, Terra 29.708 y Cima 34.248). */
+export const precioBase = 16500;
+/** Lo que Andrés le suma a Rumbo y a Terra sobre la suma natural (audio del 16/12): así, comprar un nivel más bajo y
+ *  agregarle los opcionales después sale más caro que comprar el nivel que ya los trae. */
+export const recargoNivel: Record<number, number> = { 1: 2000, 2: 2000, 3: 0 };
 export const moneda = "USD";
 
 /* ───────────────────────── Qué lleva cada nivel (flyers marcados por Andrés) ───────────────────────── */
@@ -73,8 +78,8 @@ export const itemsEquipamiento: ItemEquipamiento[] = [
 export const incluidos = (n: number) => itemsEquipamiento.filter((o) => o.desde <= n);
 /** Lo que este nivel suma al anterior. */
 export const nuevosEn = (n: number) => itemsEquipamiento.filter((o) => o.desde === n);
-/** Precio final del nivel: la base más todo lo que lleva. */
-const precioNivel = (n: number) => incluidos(n).reduce((total, o) => total + o.precio, precioBase);
+/** Precio final del nivel: la base más todo lo que lleva, más el recargo del nivel. */
+const precioNivel = (n: number) => incluidos(n).reduce((total, o) => total + o.precio, precioBase) + (recargoNivel[n] ?? 0);
 /** "Desde USD …" del hero, las preguntas y los buscadores: el precio de Rumbo. */
 export const precioDesde = precioNivel(1);
 
