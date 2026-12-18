@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   colores,
@@ -225,8 +225,8 @@ export function Selector() {
         </div>
       </div>
 
-      <div className="relative flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(270px,310px)_1fr] lg:gap-10 lg:px-10 lg:pb-7">
-        {/* Detalle del nivel (desktop) */}
+      <div className="relative flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(270px,330px)_1fr] lg:gap-10 lg:px-10 lg:pb-7">
+        {/* Detalle del nivel (desktop). 330 px de ancho: así "(✓ viene de fábrica)" entra al lado de "Incluye 19 equipamientos" (17/12) */}
         {/* El nombre y el precio quedan fijos arriba: al tildar opcionales más abajo, el precio se ve cambiar */}
         <aside className="relative z-10 hidden min-h-0 flex-col justify-center lg:flex" aria-label="Detalle del nivel">
           <Cabecera eq={eq} extras={extras} total={total} />
@@ -414,83 +414,82 @@ function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; 
 }
 
 /**
- * El "cuadro combinado" de Andrés (audios del 16/12): arriba lo de serie en los tres modelos, después Rumbo, Terra
- * (todo lo de Rumbo + 8) y Cima. Lo que el nivel elegido trae lleva el tilde verde; lo que no trae, un cuadradito
- * para tildarlo y su precio. Así no se puede tildar algo que ya viene.
+ * El "cuadro combinado" de Andrés (audios del 16/12): Rumbo, Terra (todo lo de Rumbo + 8) y Cima. Lo de serie en los
+ * tres modelos va adentro de Rumbo, en un solo grupo de 19 (Nico, 17/12). Lo que el nivel elegido trae lleva el tilde
+ * verde; lo que no trae, un cuadradito para tildarlo y su precio, debajo del título "Opcionales". Así no se puede
+ * tildar algo que ya viene.
  */
 function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[]; onTildar: (o: ItemEquipamiento) => void }) {
-  const completo = eq.n === equipamientos.length;
-  const grupos: { id: string; titulo: string; sub: string; items: { nombre: string; detalle?: string; precio: number; desde: number }[] }[] = [
-    { id: "serie", titulo: "Equipamiento incluido de serie en los tres modelos", sub: "", items: equipamientoDeSerie.map((n) => ({ nombre: n, precio: 0, desde: 0 })) },
-    ...equipamientos.map((e) => {
-      const ant = equipamientos.find((x) => x.n === e.n - 1);
-      const suma = nuevosEn(e.n);
-      return { id: `n${e.n}`, titulo: nombre(e), sub: ant ? `Todo lo de ${nombre(ant)} + ${suma.length}` : `${suma.length} equipamientos`, items: suma };
-    }),
-  ];
+  const serie = equipamientoDeSerie.map((n) => ({ nombre: n, precio: 0, desde: 0 }));
+  const grupos: { n: number; titulo: string; sub: string; items: { nombre: string; detalle?: string; precio: number; desde: number }[] }[] = equipamientos.map((e) => {
+    const ant = equipamientos.find((x) => x.n === e.n - 1);
+    const suma = nuevosEn(e.n);
+    const items = ant ? suma : [...serie, ...suma];
+    return { n: e.n, titulo: nombre(e), sub: ant ? `Todo lo de ${nombre(ant)} + ${suma.length}` : `${items.length} equipamientos`, items };
+  });
   return (
     <div key={eq.n} className="fade-up">
-      <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase">
-        Incluye {incluidos(eq.n).length} equipamientos
-        <span className="block font-sans text-[0.9rem] font-normal text-stone normal-case">Más los {equipamientoDeSerie.length} de serie que traen los tres modelos</span>
-      </p>
-      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.86rem] text-stone">
-        <span className="inline-flex items-center gap-1">
-          <IconCheck className="size-4 text-forest" /> Viene de fábrica
+      <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
+        Incluye {serie.length + incluidos(eq.n).length} equipamientos{" "}
+        <span className="inline-flex items-center font-cond text-[0.9rem] font-normal whitespace-nowrap text-stone normal-case lg:text-[0.85rem]">
+          (<IconCheck className="mr-1 ml-px size-4 text-forest" />viene de fábrica)
         </span>
-        {completo ? (
-          <span>{nombre(eq)} ya trae todo</span>
-        ) : (
-          <span className="inline-flex items-center gap-1">
-            <span aria-hidden className="size-3.5 bg-white ring-[1.5px] ring-ink/45" /> Tocalo para sumarlo aparte
-          </span>
-        )}
       </p>
       {grupos.map((g) => (
-        <section key={g.id} className="mt-4" aria-label={g.titulo}>
-          <h3 className="flex items-baseline justify-between gap-2 border-b-2 border-forest pb-1">
-            <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">{g.titulo}</span>
-            {g.sub && <span className="shrink-0 font-cond text-[0.92rem] text-stone">{g.sub}</span>}
-          </h3>
-          <ul>
-            {g.items.map((o, i) => {
-              const detalle = o.detalle;
-              if (o.desde <= eq.n) {
+        <Fragment key={g.n}>
+          {g.n === eq.n + 1 && (
+            <p className="mt-7 font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
+              Opcionales{" "}
+              <span className="inline-flex items-center font-cond text-[0.9rem] font-normal whitespace-nowrap text-stone normal-case lg:text-[0.85rem]">
+                (<span aria-hidden className="mr-1.5 ml-[3px] size-3.5 bg-white ring-[1.5px] ring-ink/45" />cliqueá para sumarlo aparte)
+              </span>
+            </p>
+          )}
+          <section className={g.n === eq.n + 1 ? "mt-2" : "mt-4"} aria-label={g.titulo}>
+            <h3 className="flex items-baseline justify-between gap-2 border-b-2 border-forest pb-1">
+              <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">{g.titulo}</span>
+              {g.sub && <span className="shrink-0 font-cond text-[0.92rem] text-stone">{g.sub}</span>}
+            </h3>
+            <ul>
+              {g.items.map((o, i) => {
+                const detalle = o.detalle;
+                if (o.desde <= eq.n) {
+                  return (
+                    <li key={o.nombre} className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
+                      <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
+                      <span className="text-[0.95rem] leading-snug">
+                        {o.nombre}
+                        {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}
+                      </span>
+                    </li>
+                  );
+                }
+                const on = elegidos.includes(o.nombre);
+                const item = o as ItemEquipamiento;
                 return (
-                  <li key={o.nombre} className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
-                    <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
-                    <span className="text-[0.95rem] leading-snug">
-                      {o.nombre}
-                      {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}
-                    </span>
+                  <li key={o.nombre} className={on ? "bg-[#d5e3df] shadow-[inset_3px_0_0_var(--color-forest)]" : renglon(i)}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={on}
+                      onClick={() => onTildar(item)}
+                      className="flex w-full items-start gap-2.5 px-2.5 py-1.5 text-left transition-colors hover:bg-forest/10"
+                    >
+                      <span aria-hidden className={`mt-0.5 grid size-[1.1rem] shrink-0 place-items-center ${on ? "bg-forest text-white" : "bg-white ring-[1.5px] ring-ink/45"}`}>
+                        {on && <IconCheck className="size-3.5" />}
+                      </span>
+                      <span className={`flex-1 text-[0.95rem] leading-snug ${on ? "font-semibold" : ""}`}>
+                        {o.nombre}
+                        {detalle && <span className="block text-[0.82rem] font-normal text-stone">{detalle}</span>}
+                      </span>
+                      <span className="tabular shrink-0 font-cond text-[0.98rem] font-semibold text-forest">+U$D&nbsp;{usd.format(o.precio)}</span>
+                    </button>
                   </li>
                 );
-              }
-              const on = elegidos.includes(o.nombre);
-              const item = o as ItemEquipamiento;
-              return (
-                <li key={o.nombre} className={on ? "bg-[#d5e3df] shadow-[inset_3px_0_0_var(--color-forest)]" : renglon(i)}>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={on}
-                    onClick={() => onTildar(item)}
-                    className="flex w-full items-start gap-2.5 px-2.5 py-1.5 text-left transition-colors hover:bg-forest/10"
-                  >
-                    <span aria-hidden className={`mt-0.5 grid size-[1.1rem] shrink-0 place-items-center ${on ? "bg-forest text-white" : "bg-white ring-[1.5px] ring-ink/45"}`}>
-                      {on && <IconCheck className="size-3.5" />}
-                    </span>
-                    <span className={`flex-1 text-[0.95rem] leading-snug ${on ? "font-semibold" : ""}`}>
-                      {o.nombre}
-                      {detalle && <span className="block text-[0.82rem] font-normal text-stone">{detalle}</span>}
-                    </span>
-                    <span className="tabular shrink-0 font-cond text-[0.98rem] font-semibold text-forest">+U$D&nbsp;{usd.format(o.precio)}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+              })}
+            </ul>
+          </section>
+        </Fragment>
       ))}
       {eq.stats && equipamientos.every((e) => e.stats) && <Stats stats={eq.stats} />}
     </div>

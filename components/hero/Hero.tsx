@@ -80,10 +80,11 @@ export function Hero() {
         <h1 id="hero-title" className="font-display-x flex justify-end text-[min(8.4vw,3.4rem)] uppercase md:text-[clamp(1.75rem,3.7vw,4.6rem)]">
           <span className="fade-up block" style={{ "--d": "200ms" } as React.CSSProperties}>
             {/* Con contorno gris para que se despegue de las fotos: el mismo gris del borde de "Elegí tu P70", un poco más
-                oscuro (Nico, 14/12). paint-order: el contorno va por debajo del relleno, así la letra no se afina. */}
+                oscuro (Nico, 14/12). paint-order: el contorno va por debajo del relleno, así la letra no se afina.
+                Blanco, no crema (Nico, 17/12). */}
             <LogoP70
               title="Camper P70"
-              className="block h-[1.3em] w-auto text-durazno md:h-[1.5em] [&_path]:[paint-order:stroke] [&_path]:[stroke-linejoin:round] [&_path]:[stroke-width:90] [&_path]:stroke-[#363a3f]"
+              className="block h-[1.3em] w-auto text-white md:h-[1.5em] [&_path]:[paint-order:stroke] [&_path]:[stroke-linejoin:round] [&_path]:[stroke-width:90] [&_path]:stroke-[#363a3f]"
             />
           </span>
         </h1>
