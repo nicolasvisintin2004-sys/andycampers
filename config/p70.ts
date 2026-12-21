@@ -182,9 +182,14 @@ export const videoSelector = {
    * reemplazan los archivos con los mismos nombres, si no los navegadores siguen
    * mostrando los viejos que tienen guardados.
    */
-  version: 7, // 7: Rumbo sin los rieles de la lanza (Nico, 02/12)
+  version: 8, // 7: Rumbo sin los rieles de la lanza (Nico, 02/12) · 8: posters de frente, como el croquis (Nico, 21/12)
   /** Duración de TODOS los videos, en segundos (deben ser iguales). Más largo = gira más lento. */
   duracion: 14,
+  /**
+   * Segundo del giro en el que arranca el video la primera vez: el camper apuntando para adelante, como en el croquis
+   * (Nico, 21/12). Es el cuadro 81 de 420 (vuelta 0,193); los posters son ese mismo cuadro (entregas/21-12/posters).
+   */
+  inicio: 2.7,
   /**
    * Fondo liso de los renders (un estudio claro, como los renders de los flyers):
    * TIENE que ser este hex para que el video se funda con la pantalla. Es el
@@ -212,7 +217,8 @@ export const videoSelector = {
    * Girando, en el momento más alto, el camper se mete un poco detrás del precio (el Cima, unos 8 px).
    */
   distanciaCelu: 10,
-  espacioCelu: { 1: { vw: 8.2, tope: 41.5 }, 2: { vw: 5.9, tope: 29.8 }, 3: { vw: 5.64, tope: 28.5 } } as Record<number, { vw: number; tope: number }>,
+  // Medido de nuevo el 21/12 con los posters de frente (entregas/21-12/giro/quieto.mjs)
+  espacioCelu: { 1: { vw: 5.9, tope: 29.5 }, 2: { vw: 3.8, tope: 18.8 }, 3: { vw: 3.55, tope: 17.5 } } as Record<number, { vw: number; tope: number }>,
   /**
    * `true` mientras se usen los videos generados por scripts/generate-placeholder-videos.
    * Desde el 30/11 son los giros del modelo 3D del P70 (Rumbo, Terra y Cima en los 5 colores), que Andrés aprobó.

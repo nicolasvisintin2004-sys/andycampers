@@ -1,6 +1,6 @@
 "use client";
 
-import { colores, equipamientos, videoUrl, type Resolucion } from "@/config/p70";
+import { colores, equipamientos, videoSelector, videoUrl, type Resolucion } from "@/config/p70";
 
 /**
  * Motor de video del selector "Armá tu P70".
@@ -203,6 +203,17 @@ export class VideoSwitcher {
     el._prep = Promise.resolve(true);
     el.src = this.ready.get(k) ?? this.url(k);
     el.load();
+    // La primera vez arranca en el cuadro del poster (de frente, como el croquis), no en el 0
+    if (!this.started && videoSelector.inicio > 0) {
+      void (async () => {
+        if (el.readyState < 1 && !(await once(el, "loadedmetadata"))) return;
+        if (el._key !== k) return;
+        el.currentTime = Math.min(videoSelector.inicio, el.duration || videoSelector.inicio);
+        await once(el, "seeked", 3000);
+        if (el._key === k && this.allowPlay && this.active) el.play().catch(() => {});
+      })();
+      return;
+    }
     if (this.allowPlay && this.active) el.play().catch(() => {});
   }
 

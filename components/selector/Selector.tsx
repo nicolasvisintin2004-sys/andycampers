@@ -506,14 +506,14 @@ function Resumen({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipami
   return (
     // En un renglón siempre (hasta en 320 px): si pasara a dos, la barra de la hoja cambiaría de alto al tildar
     <p className="flex max-w-full items-center gap-2 whitespace-nowrap">
-      <span className="font-cond text-[min(1.05rem,4.6vw)] leading-none font-semibold uppercase">
+      <span className="font-cond text-[min(1.25rem,5.3vw)] leading-none font-semibold uppercase">
         {nombre(eq)}
         {extras.length > 0 && ` + ${opcionalesTxt(extras.length)}`}
       </span>
       {isPending(eq.precio) ? (
         <Missing label={eq.precio} compact short="precio" />
       ) : (
-        <span className={`tabular font-cond text-[min(1.05rem,4.6vw)] leading-none ${extras.length ? "font-semibold" : "font-light"}`}>{precioFlyer(total ?? eq.precio)}</span>
+        <span className={`tabular font-cond text-[min(1.25rem,5.3vw)] leading-none ${extras.length ? "font-semibold" : "font-light"}`}>{precioFlyer(total ?? eq.precio)}</span>
       )}
     </p>
   );
