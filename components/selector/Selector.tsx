@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   colores,
@@ -11,7 +11,6 @@ import {
   itemsEquipamiento,
   nombreColor,
   nombreEq,
-  nuevosEn,
   videoSelector,
   type Equipamiento,
   type ItemEquipamiento,
@@ -233,7 +232,6 @@ export function Selector() {
           <div className="mt-5 min-h-0 overflow-y-auto pr-2">
             <Lista eq={eq} elegidos={sel.opcionales} onTildar={tildar} />
           </div>
-          <Aviso eq={eq} extras={extras} onVer={(n) => elegir({ eq: n })} className="mt-4" />
           <Ctas onQuiero={quieroAsi} onShare={compartir} />
         </aside>
 
@@ -321,7 +319,6 @@ export function Selector() {
             total={total}
             elegidos={sel.opcionales}
             onTildar={tildar}
-            onVer={(n) => elegir({ eq: n })}
             onClose={() => setSheet(false)}
             onQuiero={quieroAsi}
             onShare={compartir}
@@ -414,85 +411,93 @@ function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; 
 }
 
 /**
- * El "cuadro combinado" de Andrés (audios del 16/12): Rumbo, Terra (todo lo de Rumbo + 8) y Cima. Lo de serie en los
- * tres modelos va adentro de Rumbo, en un solo grupo de 19 (Nico, 17/12). Lo que el nivel elegido trae lleva el tilde
- * verde; lo que no trae, un cuadradito para tildarlo y su precio, debajo del título "Opcionales". Así no se puede
- * tildar algo que ya viene.
+ * El "cuadro combinado" de Andrés: arriba lo de serie en los tres modelos, después todo lo que trae el nivel elegido,
+ * junto y sin nombrar a los otros (audios del 20/12: "si elijo Big Mac, no me digas hamburguesa clásica + pepino"), y
+ * al final los "Opcionales", sueltos, sin los títulos Terra y Cima. Lo que trae lleva el tilde verde; lo que no, un
+ * cuadradito para tildarlo y su precio. Así no se puede tildar algo que ya viene.
  */
 function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[]; onTildar: (o: ItemEquipamiento) => void }) {
-  const serie = equipamientoDeSerie.map((n) => ({ nombre: n, precio: 0, desde: 0 }));
-  const grupos: { n: number; titulo: string; sub: string; items: { nombre: string; detalle?: string; precio: number; desde: number }[] }[] = equipamientos.map((e) => {
-    const ant = equipamientos.find((x) => x.n === e.n - 1);
-    const suma = nuevosEn(e.n);
-    const items = ant ? suma : [...serie, ...suma];
-    return { n: e.n, titulo: nombre(e), sub: ant ? `Todo lo de ${nombre(ant)} + ${suma.length}` : `${items.length} equipamientos`, items };
-  });
+  const trae = incluidos(eq.n);
+  const opcionales = itemsEquipamiento.filter((o) => o.desde > eq.n);
   return (
     <div key={eq.n} className="fade-up">
       <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
-        Incluye {serie.length + incluidos(eq.n).length} equipamientos{" "}
+        Incluye {equipamientoDeSerie.length + trae.length} equipamientos{" "}
         <span className="inline-flex items-center font-cond text-[0.9rem] font-normal whitespace-nowrap text-stone normal-case lg:text-[0.85rem]">
           (<IconCheck className="mr-1 ml-px size-4 text-forest" />viene de fábrica)
         </span>
       </p>
-      {grupos.map((g) => (
-        <Fragment key={g.n}>
-          {g.n === eq.n + 1 && (
-            <p className="mt-7 font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
-              Opcionales{" "}
-              <span className="inline-flex items-center font-cond text-[0.9rem] font-normal whitespace-nowrap text-stone normal-case lg:text-[0.85rem]">
-                (<span aria-hidden className="mr-1.5 ml-[3px] size-3.5 bg-white ring-[1.5px] ring-ink/45" />cliqueá para sumarlo aparte)
-              </span>
-            </p>
-          )}
-          <section className={g.n === eq.n + 1 ? "mt-2" : "mt-4"} aria-label={g.titulo}>
-            <h3 className="flex items-baseline justify-between gap-2 border-b-2 border-forest pb-1">
-              <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">{g.titulo}</span>
-              {g.sub && <span className="shrink-0 font-cond text-[0.92rem] text-stone">{g.sub}</span>}
-            </h3>
-            <ul>
-              {g.items.map((o, i) => {
-                const detalle = o.detalle;
-                if (o.desde <= eq.n) {
-                  return (
-                    <li key={o.nombre} className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
-                      <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
-                      <span className="text-[0.95rem] leading-snug">
-                        {o.nombre}
-                        {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}
-                      </span>
-                    </li>
-                  );
-                }
-                const on = elegidos.includes(o.nombre);
-                const item = o as ItemEquipamiento;
-                return (
-                  <li key={o.nombre} className={on ? "bg-[#d5e3df] shadow-[inset_3px_0_0_var(--color-forest)]" : renglon(i)}>
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={on}
-                      onClick={() => onTildar(item)}
-                      className="flex w-full items-start gap-2.5 px-2.5 py-1.5 text-left transition-colors hover:bg-forest/10"
-                    >
-                      <span aria-hidden className={`mt-0.5 grid size-[1.1rem] shrink-0 place-items-center ${on ? "bg-forest text-white" : "bg-white ring-[1.5px] ring-ink/45"}`}>
-                        {on && <IconCheck className="size-3.5" />}
-                      </span>
-                      <span className={`flex-1 text-[0.95rem] leading-snug ${on ? "font-semibold" : ""}`}>
-                        {o.nombre}
-                        {detalle && <span className="block text-[0.82rem] font-normal text-stone">{detalle}</span>}
-                      </span>
-                      <span className="tabular shrink-0 font-cond text-[0.98rem] font-semibold text-forest">+U$D&nbsp;{usd.format(o.precio)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </Fragment>
-      ))}
+      <Grupo titulo="Equipamiento incluido de serie en los tres modelos">
+        {equipamientoDeSerie.map((n, i) => (
+          <Incluido key={n} nombre={n} i={i} />
+        ))}
+      </Grupo>
+      <Grupo titulo={nombre(eq)} sub={`${trae.length} equipamientos`}>
+        {trae.map((o, i) => (
+          <Incluido key={o.nombre} nombre={o.nombre} detalle={o.detalle} i={i} />
+        ))}
+      </Grupo>
+      {opcionales.length > 0 && (
+        <section className="mt-7" aria-label="Opcionales">
+          <h3 className="border-b-2 border-forest pb-1 font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
+            Opcionales{" "}
+            <span className="inline-flex items-center font-cond text-[0.9rem] font-normal whitespace-nowrap text-stone normal-case lg:text-[0.85rem]">
+              (<span aria-hidden className="mr-1.5 ml-[3px] size-3.5 bg-white ring-[1.5px] ring-ink/45" />cliqueá para sumarlo aparte)
+            </span>
+          </h3>
+          <ul>
+            {opcionales.map((o, i) => {
+              const on = elegidos.includes(o.nombre);
+              return (
+                <li key={o.nombre} className={on ? "bg-[#d5e3df] shadow-[inset_3px_0_0_var(--color-forest)]" : renglon(i)}>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    onClick={() => onTildar(o)}
+                    className="flex w-full items-start gap-2.5 px-2.5 py-1.5 text-left transition-colors hover:bg-forest/10"
+                  >
+                    <span aria-hidden className={`mt-0.5 grid size-[1.1rem] shrink-0 place-items-center ${on ? "bg-forest text-white" : "bg-white ring-[1.5px] ring-ink/45"}`}>
+                      {on && <IconCheck className="size-3.5" />}
+                    </span>
+                    <span className={`flex-1 text-[0.95rem] leading-snug ${on ? "font-semibold" : ""}`}>
+                      {o.nombre}
+                      {o.detalle && <span className="block text-[0.82rem] font-normal text-stone">{o.detalle}</span>}
+                    </span>
+                    <span className="tabular shrink-0 font-cond text-[0.98rem] font-semibold text-forest">+U$D&nbsp;{usd.format(o.precio)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {eq.stats && equipamientos.every((e) => e.stats) && <Stats stats={eq.stats} />}
     </div>
+  );
+}
+
+function Grupo({ titulo, sub, children }: { titulo: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-4" aria-label={titulo}>
+      <h3 className="flex items-baseline justify-between gap-2 border-b-2 border-forest pb-1">
+        <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">{titulo}</span>
+        {sub && <span className="shrink-0 font-cond text-[0.92rem] text-stone">{sub}</span>}
+      </h3>
+      <ul>{children}</ul>
+    </section>
+  );
+}
+
+function Incluido({ nombre, detalle, i }: { nombre: string; detalle?: string; i: number }) {
+  return (
+    <li className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
+      <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
+      <span className="text-[0.95rem] leading-snug">
+        {nombre}
+        {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}
+      </span>
+    </li>
   );
 }
 
@@ -510,21 +515,6 @@ function Resumen({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipami
       ) : (
         <span className={`tabular font-cond text-[min(1.05rem,4.6vw)] leading-none ${extras.length ? "font-semibold" : "font-light"}`}>{precioFlyer(total ?? eq.precio)}</span>
       )}
-    </p>
-  );
-}
-
-/** Si tildó algo que un nivel más completo ya trae de fábrica, se lo avisa (propuesta del 16/12). */
-function Aviso({ eq, extras, onVer, className = "" }: { eq: Equipamiento; extras: ItemEquipamiento[]; onVer: (n: number) => void; className?: string }) {
-  if (!extras.length) return null;
-  const sup = equipamientos.find((e) => e.n === Math.max(...extras.map((o) => o.desde)));
-  if (!sup || sup.n <= eq.n || isPending(sup.precio)) return null;
-  return (
-    <p className={`border-l-2 border-forest bg-white px-3 py-2 text-[0.88rem] leading-snug text-ink/80 ${className}`}>
-      {nombre(sup)} ya trae {extras.length === 1 ? "este opcional" : `estos ${extras.length}`} de fábrica, por {precioFlyer(sup.precio)}{" "}
-      <button type="button" onClick={() => onVer(sup.n)} className="font-semibold text-forest underline underline-offset-2">
-        Ver {nombre(sup)}
-      </button>
     </p>
   );
 }
@@ -622,7 +612,6 @@ function Sheet({
   total,
   elegidos,
   onTildar,
-  onVer,
   onClose,
   onQuiero,
   onShare,
@@ -632,7 +621,6 @@ function Sheet({
   total: number | null;
   elegidos: string[];
   onTildar: (o: ItemEquipamiento) => void;
-  onVer: (n: number) => void;
   onClose: () => void;
   onQuiero: () => void;
   onShare: () => void;
@@ -676,8 +664,7 @@ function Sheet({
             <IconClose className="size-5" />
           </button>
         </div>
-        {/* Abajo, lugar fijo para el aviso que flota sobre la lista: así la lista no cambia de alto al tildar el primero */}
-        <div className={`min-h-0 overflow-y-auto px-5 sm:px-6 ${eq.n < equipamientos.length ? "pb-32" : "pb-5"}`}>
+        <div className="min-h-0 overflow-y-auto px-5 pb-5 sm:px-6">
           <Cabecera eq={eq} extras={extras} total={total} soloNivel />
           <div className="mt-5">
             <Lista eq={eq} elegidos={elegidos} onTildar={onTildar} />
@@ -686,17 +673,9 @@ function Sheet({
             <IconShare className="size-5" /> <span><ConP70 texto="Compartir mi P70" /></span>
           </button>
         </div>
-        <div
-          className={`relative shrink-0 border-t bg-white px-5 pt-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] sm:px-6 ${
-            extras.length ? "border-transparent" : "border-ink/10 shadow-[0_-10px_30px_-18px_rgb(22_24_27/0.5)]"
-          }`}
-        >
-          {/* El aviso se ve pegado arriba de la barra, pero flota (no la agranda): si la agrandara, la lista se achicaría de golpe */}
-          {extras.length > 0 && (
-            <div className="absolute inset-x-0 bottom-full border-t border-ink/10 bg-white px-5 pt-2.5 shadow-[0_-10px_30px_-18px_rgb(22_24_27/0.5)] sm:px-6">
-              <Aviso eq={eq} extras={extras} onVer={onVer} />
-            </div>
-          )}
+        {/* La barra no cambia de alto al tildar: si cambiara, la lista se achicaría de golpe y en el iPhone la fila tocada
+            quedaba pintada a medias (17/12) */}
+        <div className="relative shrink-0 border-t border-ink/10 bg-white px-5 pt-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-18px_rgb(22_24_27/0.5)] sm:px-6">
           <Resumen eq={eq} extras={extras} total={total} />
           <button
             type="button"
