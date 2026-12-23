@@ -1,4 +1,3 @@
-import { isPending } from "@/lib/pending";
 import { site } from "@/config/site";
 
 /**
@@ -7,7 +6,7 @@ import { site } from "@/config/site";
  * El tamaño lo da `className` (text-…); sin tamaño, 1.15rem.
  */
 export function Wordmark({ className = "" }: { className?: string }) {
-  if (!isPending(site.logoSvg)) {
+  if (site.logoSvg) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={site.logoSvg} alt="andycampers" className={className} />;
   }

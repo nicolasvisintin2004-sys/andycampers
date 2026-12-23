@@ -1,4 +1,4 @@
-import { falta, isPending, type Maybe } from "@/lib/pending";
+import { isPending, type Maybe } from "@/lib/pending";
 
 /**
  * TODO lo del P70 en un solo archivo: precio, los 3 equipamientos, los 5 colores,
@@ -101,8 +101,8 @@ export interface Equipamiento {
   nombreCorto: Maybe<string>;
   /** Precio final de este nivel, en USD (va arriba del panel, no "desde"). */
   precio: Maybe<number>;
-  /** Una línea debajo del precio. */
-  descripcion: Maybe<string>;
+  /** Una línea debajo del precio. No va a haber (Nico, 23/12): si algún día llega, se carga acá y aparece sola. */
+  descripcion?: string;
   /** Debajo del nombre, en el folleto del nivel (Andrés, 14/12: "Entrada de gama" en Rumbo). */
   gama?: string;
   /**
@@ -120,7 +120,6 @@ export const equipamientos: Equipamiento[] = [
     nombreCorto: "Rumbo",
     precio: precioNivel(1),
     gama: "Entrada de gama",
-    descripcion: falta("descripción de una línea del nivel Rumbo"),
     stats: null,
   },
   {
@@ -128,7 +127,6 @@ export const equipamientos: Equipamiento[] = [
     nombre: "Terra",
     nombreCorto: "Terra",
     precio: precioNivel(2),
-    descripcion: falta("descripción de una línea del nivel Terra"),
     stats: null,
   },
   {
@@ -136,7 +134,6 @@ export const equipamientos: Equipamiento[] = [
     nombre: "Cima",
     nombreCorto: "Cima",
     precio: precioNivel(3),
-    descripcion: falta("descripción de una línea del nivel Cima"),
     stats: null,
   },
 ];
@@ -150,22 +147,20 @@ export interface ColorP70 {
    */
   id: string;
   nombre: Maybe<string>;
-  /** Color de la muestra. */
-  hex: Maybe<string>;
-  /** Solo mientras `hex` esté pendiente: muestra provisoria. Es el mismo tono que lleva el giro 3D de ese color. */
-  hexDemo: string;
+  /** Color de la muestra: el mismo tono que lleva el giro 3D de ese color. */
+  hex: string;
 }
 
 export const colores: ColorP70[] = [
-  // Nombres y orden de Andrés (13/11). Los códigos exactos todavía no los pasó: se usa el tono provisorio,
-  // que desde el 30/11 es el de los giros 3D: naranja y amarillo medidos en las fotos reales, verde el
-  // esmeralda de las fotos del 19/11, azul y blanco elegidos (no hay foto).
+  // Nombres y orden de Andrés (13/11). Los códigos exactos no van a llegar (Nico, 23/12): quedan los tonos de los
+  // giros 3D (30/11): naranja y amarillo medidos en las fotos reales, verde el esmeralda de las fotos del 19/11,
+  // azul y blanco elegidos (no hay foto).
   // El id no cambia aunque cambie el orden: lo usan los videos y los links compartidos.
-  { id: "c1", nombre: "Naranja Misiones", hex: falta("código del color Naranja Misiones"), hexDemo: "#e2480f" },
-  { id: "c2", nombre: "Verde Entre Ríos", hex: falta("código del color Verde Entre Ríos"), hexDemo: "#097360" },
-  { id: "c3", nombre: "Amarillo Santa Fe", hex: falta("código del color Amarillo Santa Fe"), hexDemo: "#d99a14" },
-  { id: "c5", nombre: "Azul Antártico", hex: falta("código del color Azul Antártico"), hexDemo: "#1f6fb4" },
-  { id: "c4", nombre: "Blanco Bariloche", hex: falta("código del color Blanco Bariloche"), hexDemo: "#f0efea" },
+  { id: "c1", nombre: "Naranja Misiones", hex: "#e2480f" },
+  { id: "c2", nombre: "Verde Entre Ríos", hex: "#097360" },
+  { id: "c3", nombre: "Amarillo Santa Fe", hex: "#d99a14" },
+  { id: "c5", nombre: "Azul Antártico", hex: "#1f6fb4" },
+  { id: "c4", nombre: "Blanco Bariloche", hex: "#f0efea" },
 ];
 
 /** Combinación con la que arranca el selector (sin link compartido). Arranca en verde, el color de la marca. */
@@ -255,7 +250,7 @@ export const nombreColor = (id: string) => {
   const c = colores[i];
   return c && !isPending(c.nombre) ? c.nombre : `Color ${pad(i + 1)}`;
 };
-export const hexColor = (c: ColorP70) => (isPending(c.hex) ? c.hexDemo : c.hex);
+export const hexColor = (c: ColorP70) => c.hex;
 
 export const getEq = (n: unknown) => equipamientos.find((e) => e.n === Number(n));
 

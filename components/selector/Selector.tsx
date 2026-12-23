@@ -400,8 +400,8 @@ function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; 
           </>
         )}
       </div>
-      {/* La descripción de una línea todavía no llegó: el renglón no se muestra hasta que esté (sin cartel rojo, pedido de Nico del 30/11) */}
-      {!isPending(eq.descripcion) && (
+      {/* La descripción de una línea no va a haber (Nico, 23/12): el renglón sale solo si algún día se carga */}
+      {eq.descripcion && (
         <div className="mt-5 text-ink/80">
           <p>{eq.descripcion}</p>
         </div>

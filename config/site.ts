@@ -42,8 +42,8 @@ export const site = {
     texto: "Coordinamos por mensaje, escribinos al WhatsApp:",
     mensaje: "Hola Andy, quiero coordinar una visita a la fábrica para ver el P70",
   },
-  /** Ruta del logo en vector dentro de /public, ej. "/logo-andycampers.svg". */
-  logoSvg: falta("logo en vector (SVG)") as Maybe<string>,
+  /** Ruta del logo en vector dentro de /public, ej. "/logo-andycampers.svg". No va a haber (Nico, 23/12): queda el wordmark. */
+  logoSvg: null as string | null,
 
   comercial: {
     plazos: "Solemos tener stock; si no, 45 días o más según la lista de espera al momento de encargar" as Maybe<string>,
