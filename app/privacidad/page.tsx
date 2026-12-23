@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Missing } from "@/components/ui/Missing";
 import { Footer } from "@/components/layout/Footer";
 import { site } from "@/config/site";
-import { isPending } from "@/lib/pending";
 import { TextoStrong } from "@/components/ui/Strong";
 
 export const metadata: Metadata = {
@@ -30,15 +28,7 @@ export default function PrivacidadPage() {
               <h2>Responsable</h2>
               <p>
                 El responsable de la base de datos es {site.name}
-                {isPending(site.legalName) ? (
-                  <>
-                    {" "}
-                    (<Missing label={site.legalName} />)
-                  </>
-                ) : (
-                  ` (${site.legalName})`
-                )}
-                . Podés escribirnos al WhatsApp{" "}
+                {site.legalName && ` (${site.legalName})`}. Podés escribirnos al WhatsApp{" "}
                 {site.whatsapp.display}.
               </p>
             </section>

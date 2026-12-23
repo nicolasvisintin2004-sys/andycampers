@@ -1,4 +1,4 @@
-import { falta, type Maybe } from "@/lib/pending";
+import { type Maybe } from "@/lib/pending";
 
 /**
  * Datos del negocio. Lo que falta se carga como `falta("…")` y se ve en el
@@ -12,7 +12,8 @@ export const site = {
    */
   demo: process.env.NEXT_PUBLIC_DEMO !== "false",
   name: "andycampers",
-  legalName: falta("razón social y CUIT del responsable de los datos") as Maybe<string>,
+  /** Razón social y CUIT, para la política de privacidad. Los pasa Andrés: mientras tanto la página no los nombra (Nico, 23/12). */
+  legalName: null as string | null,
   /** Base de canonical, sitemap y vistas previas. En Netlify la define el build con $URL. */
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://andycampers.com.ar",
   dominio: "andycampers.com.ar",
@@ -34,7 +35,8 @@ export const site = {
     instagram: "https://www.instagram.com/andycampers/",
     instagramHandle: "@andycampers",
     facebook: "https://www.facebook.com/p/Andycampers-100063702243817/" as Maybe<string>,
-    youtube: falta("canal de YouTube (si tiene)") as Maybe<string>,
+    /** No tiene (Nico, 23/12). */
+    youtube: null as string | null,
   },
 
   /** La dirección y el horario de la fábrica no se publican: las visitas se coordinan por mensaje. */
