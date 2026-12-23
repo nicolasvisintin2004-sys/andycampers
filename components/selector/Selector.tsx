@@ -224,8 +224,8 @@ export function Selector() {
         </div>
       </div>
 
-      <div className="relative flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(270px,330px)_1fr] lg:gap-10 lg:px-10 lg:pb-7">
-        {/* Detalle del nivel (desktop). 330 px de ancho: así "(✓ viene de fábrica)" entra al lado de "Incluye 19 equipamientos" (17/12) */}
+      <div className="relative flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(270px,350px)_1fr] lg:gap-10 lg:px-10 lg:pb-7">
+        {/* Detalle del nivel (desktop). 350 px de ancho: así "(☐ cliqueá para sumarlo)" entra al lado de "Agregá más opcionales" (23/12) */}
         {/* El nombre y el precio quedan fijos arriba: al tildar opcionales más abajo, el precio se ve cambiar */}
         <aside className="relative z-10 hidden min-h-0 flex-col justify-center lg:flex" aria-label="Detalle del nivel">
           <Cabecera eq={eq} extras={extras} total={total} />
@@ -413,8 +413,10 @@ function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; 
 /**
  * El "cuadro combinado" de Andrés: arriba lo de serie en los tres modelos, después todo lo que trae el nivel elegido,
  * junto y sin nombrar a los otros (audios del 20/12: "si elijo Big Mac, no me digas hamburguesa clásica + pepino"), y
- * al final los "Opcionales", sueltos, sin los títulos Terra y Cima. Lo que trae lleva el tilde verde; lo que no, un
- * cuadradito para tildarlo y su precio. Así no se puede tildar algo que ya viene.
+ * al final los opcionales, sueltos, sin los títulos Terra y Cima. Lo que trae lleva el tilde verde; lo que no, un
+ * cuadradito para tildarlo y su precio. Así no se puede tildar algo que ya viene. Nico, 23/12: sin "(✓ viene de fábrica)"
+ * al lado de "Incluye…", sin el nombre del modelo otra vez arriba de lo que trae (ya está arriba, en grande), un puntito
+ * al lado de lo de serie y "Agregá más opcionales".
  */
 function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[]; onTildar: (o: ItemEquipamiento) => void }) {
   const trae = incluidos(eq.n);
@@ -422,27 +424,24 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
   return (
     <div key={eq.n} className="fade-up">
       <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
-        Incluye {equipamientoDeSerie.length + trae.length} equipamientos{" "}
-        <span className="inline-flex items-center font-cond text-[0.9rem] font-normal whitespace-nowrap text-stone normal-case lg:text-[0.85rem]">
-          (<IconCheck className="mr-1 ml-px size-4 text-forest" />viene de fábrica)
-        </span>
+        Incluye {equipamientoDeSerie.length + trae.length} equipamientos
       </p>
-      <Grupo titulo="Equipamiento incluido de serie en los tres modelos">
+      <Grupo titulo="Equipamiento incluido de serie en los tres modelos" marca>
         {equipamientoDeSerie.map((n, i) => (
-          <Incluido key={n} nombre={n} i={i} />
+          <Incluido key={n} nombre={n} i={i} serie />
         ))}
       </Grupo>
-      <Grupo titulo={nombre(eq)} sub={`${trae.length} equipamientos`}>
+      <ul className="mt-4 border-t-2 border-forest" aria-label={`Lo que trae ${nombre(eq)}`}>
         {trae.map((o, i) => (
           <Incluido key={o.nombre} nombre={o.nombre} detalle={o.detalle} i={i} />
         ))}
-      </Grupo>
+      </ul>
       {opcionales.length > 0 && (
         <section className="mt-7" aria-label="Opcionales">
           <h3 className="border-b-2 border-forest pb-1 font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
-            Opcionales{" "}
+            Agregá más opcionales{" "}
             <span className="inline-flex items-center font-cond text-[0.9rem] font-normal whitespace-nowrap text-stone normal-case lg:text-[0.85rem]">
-              (<span aria-hidden className="mr-1.5 ml-[3px] size-3.5 bg-white ring-[1.5px] ring-ink/45" />cliqueá para sumarlo aparte)
+              (<span aria-hidden className="mr-1.5 ml-[3px] size-3.5 bg-white ring-[1.5px] ring-ink/45" />cliqueá para sumarlo)
             </span>
           </h3>
           <ul>
@@ -477,11 +476,15 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
   );
 }
 
-function Grupo({ titulo, sub, children }: { titulo: string; sub?: string; children: React.ReactNode }) {
+function Grupo({ titulo, sub, marca = false, children }: { titulo: string; sub?: string; marca?: boolean; children: React.ReactNode }) {
   return (
     <section className="mt-4" aria-label={titulo}>
       <h3 className="flex items-baseline justify-between gap-2 border-b-2 border-forest pb-1">
-        <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">{titulo}</span>
+        <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">
+          {/* El puntito de lo de serie (Nico, 23/12: "un garabato distinto" del tilde) */}
+          {marca && <span aria-hidden className="mr-2 inline-block size-[0.5em] -translate-y-[0.12em] rounded-full bg-forest" />}
+          {titulo}
+        </span>
         {sub && <span className="shrink-0 font-cond text-[0.92rem] text-stone">{sub}</span>}
       </h3>
       <ul>{children}</ul>
@@ -489,10 +492,17 @@ function Grupo({ titulo, sub, children }: { titulo: string; sub?: string; childr
   );
 }
 
-function Incluido({ nombre, detalle, i }: { nombre: string; detalle?: string; i: number }) {
+/** Lo que trae el modelo lleva el tilde; lo de serie, el puntito (Nico, 23/12). */
+function Incluido({ nombre, detalle, i, serie = false }: { nombre: string; detalle?: string; i: number; serie?: boolean }) {
   return (
     <li className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
-      <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
+      {serie ? (
+        <span aria-hidden className="mt-0.5 grid size-[1.1rem] shrink-0 place-items-center">
+          <span className="size-2 rounded-full bg-forest" />
+        </span>
+      ) : (
+        <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
+      )}
       <span className="text-[0.95rem] leading-snug">
         {nombre}
         {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}

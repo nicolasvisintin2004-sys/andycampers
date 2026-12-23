@@ -166,16 +166,16 @@ export const Stage = forwardRef<StageHandle, { eq: number; color: string; scanKe
           tabIndex={-1}
           className={`${videoCls} ${st.front === 1 ? "z-[2] opacity-100" : "z-[1] opacity-0"}`}
         />
-        {/* Antes del primer giro: "Girar 360°" apenas arriba de la rueda (Nico, 21/12), en el poster de frente: la rueda
-            está al 66% del ancho y su borde de arriba al 50% del alto. Va adentro del video, así en el celu sube y baja con
-            el camper. En el celu no se pasa del borde derecho: (100% + 100cqw) / 2 es el borde visible de la derecha. */}
+        {/* Antes del primer giro: "Girar 360°" en el medio del camper, abajo, tapando apenas la parte de abajo (Nico, 23/12).
+            En el poster de frente el camper va del 25% al 74% del ancho (centro al 50%) y por abajo termina al 58-59% del
+            alto: el botón arranca al 56%. Va adentro del video, así en el celu sube y baja con el camper. */}
         {!st.started && (
           <button
             type="button"
             onClick={togglePlay}
             onPointerDown={(e) => e.stopPropagation()}
             disabled={arrancando}
-            className="group absolute top-[calc(50%_-_6px)] left-[min(66%,calc((100%_+_100cqw)/2_-_1rem_-_4.9rem))] z-[6] inline-flex min-h-12 -translate-x-1/2 -translate-y-full items-center gap-3 rounded-full bg-forest py-1.5 pr-5 pl-1.5 font-cond text-[1.02rem] font-semibold tracking-[0.03em] whitespace-nowrap text-white uppercase shadow-[0_10px_24px_-12px_rgb(31_63_59/0.9)] transition-colors hover:bg-forest-deep"
+            className="group absolute top-[56%] left-1/2 z-[6] inline-flex min-h-12 -translate-x-1/2 items-center gap-3 rounded-full bg-forest py-1.5 pr-5 pl-1.5 font-cond text-[1.02rem] font-semibold tracking-[0.03em] whitespace-nowrap text-white uppercase shadow-[0_10px_24px_-12px_rgb(31_63_59/0.9)] transition-colors hover:bg-forest-deep"
           >
             <span className="grid size-9 place-items-center rounded-full bg-white text-forest">
               {arrancando ? (
