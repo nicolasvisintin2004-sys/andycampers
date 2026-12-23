@@ -57,5 +57,9 @@ export const site = {
   credito: { texto: "Diseño y desarrollo: Visintin Studio", url: "https://visintinstudio.com.ar" as string | null },
 } as const;
 
+/**
+ * Link para abrir WhatsApp con el mensaje escrito. Directo a api.whatsapp.com/send y no por wa.me: wa.me redirige ahí
+ * y en Android esa redirección rompía la ⭐ (le llegaba a Andrés como ◆, video del 23/12).
+ */
 export const waLink = (text?: string, number: string = site.whatsapp.number) =>
-  `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+  `https://api.whatsapp.com/send?phone=${number}${text ? `&text=${encodeURIComponent(text)}` : ""}`;

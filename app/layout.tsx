@@ -41,9 +41,10 @@ const barlowSc = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  // En la pestaña, solo el nombre (Nico, 23/12). Las palabras del camper siguen en la descripción, que también lee Google.
   title: {
-    default: "Camper off road P70 de acero para camioneta · andycampers",
-    template: "%s · andycampers",
+    default: "AndyCampers",
+    template: "%s · AndyCampers",
   },
   description: DESCRIPCION,
   applicationName: site.name,

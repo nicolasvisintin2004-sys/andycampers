@@ -65,29 +65,61 @@ const opcion = (id: string, valor?: string) => {
   return (p?.tipo === "opciones" && p.opciones.find((o) => o.id === valor)?.label) || "";
 };
 
-/** El mensaje entero: el P70 que armó (con ⭐ si sacó 65% o más) y abajo sus datos y respuestas, uno por renglón. */
+/* Cada respuesta, dicha como la diría la persona (Andrés, 23/12: "que aparezca redactado como un diálogo, directamente
+   las respuestas", sin "Nombre:", "Inversión:", etc.). Las que ya son una frase en primera persona van tal cual. */
+const ARTICULO: Record<string, string> = { camioneta: "una", suv: "un", auto: "un" };
+const AVENTURERO: Record<string, string> = { relajado: "relajado", aventurero: "aventurero", extremo: "extremo (off-road, 4x4)" };
+const VIAJE: Record<string, string> = {
+  escapadas: "escapadas de fin de semana",
+  largos: "viajes largos",
+  deportes: "deportes / kitesurf",
+  offroad: "off-road, aventura, pesca y caza",
+};
+const PLAZO: Record<string, string> = {
+  proximamente: "Lo quiero comprar próximamente.",
+  "3a6": "Lo quiero comprar dentro de 3 a 6 meses.",
+  sin_fecha: "Todavía no tengo una fecha definida para comprarlo.",
+};
+const ORIGEN: Record<string, string> = {
+  instagram: "Los conocí por Instagram.",
+  recomendacion: "Los conocí por recomendación de alguien.",
+  youtube_redes: "Los conocí por YouTube / redes.",
+  google: "Los conocí por Google.",
+  personalmente: "Los conocí porque vi uno personalmente.",
+};
+const frase = (t: string) => {
+  const x = t.trim();
+  return x ? (/[.!?…]$/.test(x) ? x : `${x}.`) : "";
+};
+
+/** El mensaje entero: el P70 que armó (con ⭐ si sacó 65% o más) y abajo, en un párrafo, quién es y qué respondió. */
 export function mensajeFormulario(sel: { eq: number; color: string; opcionales?: string[] }, d: DatosFormulario, destacado = false) {
   const r = d.respuestas;
   const c = d.contacto;
   const v = r.vehiculo ?? {};
-  const vehiculo = [tiposVehiculo.find((t) => t.id === v.tipo)?.label, v.marca, v.modelo, v.anio].map((x) => x?.trim()).filter(Boolean).join(" ");
-  const datos: [string, string][] = [
-    ["Nombre", c.nombre.trim()],
-    ["Localidad", [c.localidad.trim(), c.provincia].filter(Boolean).join(", ")],
-    ["Email", c.email.trim()],
-    ["Vehículo", vehiculo],
-    ["Qué tan aventurero", opcion("aventurero", r.aventurero)],
-    ["Tipo de viaje", opcion("viaje", r.viaje)],
-    ["Cómo encaro la compra", opcion("etapa", r.etapa)],
-    ["Inversión", opcion("inversion", r.inversion)],
-    ["Cuándo lo quiero", opcion("plazo", r.plazo)],
+  const lugar = [c.localidad.trim(), c.provincia].filter(Boolean).join(", ");
+  const auto = [v.marca, v.modelo, v.anio].map((x) => x?.trim()).filter(Boolean).join(" ");
+  const tipo = tiposVehiculo.find((t) => t.id === v.tipo);
+  const aventurero = (r.aventurero && AVENTURERO[r.aventurero]) || "";
+  const viaje = (r.viaje && VIAJE[r.viaje]) || "";
+  const partes = [
+    c.nombre.trim() && `Soy ${c.nombre.trim()}${lugar ? `, de ${lugar}` : ""}.`,
+    tipo || auto ? `Tengo ${tipo ? `${ARTICULO[tipo.id] ?? "un"} ${tipo.label === tipo.label.toUpperCase() ? tipo.label : tipo.label.toLowerCase()}` : "un vehículo"}${auto ? ` ${auto}` : ""}.` : "",
+    aventurero && viaje
+      ? `Me considero ${aventurero} y lo quiero para ${viaje}.`
+      : aventurero
+        ? `Me considero ${aventurero}.`
+        : viaje && `Lo quiero para ${viaje}.`,
+    frase(opcion("etapa", r.etapa)),
+    frase(opcion("inversion", r.inversion)),
+    (r.plazo && PLAZO[r.plazo]) || "",
     // Solo si no eligió un nivel: si eligió uno, ya va arriba en "Me interesa el P70 con…"
-    ["Equipamiento", r.equipamiento === "asesoramiento" ? opcion("equipamiento", r.equipamiento) : ""],
-    ["Cómo los conocí", opcion("origen", r.origen)],
-    ["Comentario", (r.comentario ?? "").trim().replace(/\s*\n+\s*/g, " ")],
-  ];
-  const lineas = datos.filter(([, x]) => x).map(([k, x]) => `- ${k}: ${x}`);
-  return `${mensajeGracias(sel, destacado)}\n\nMis datos:\n${lineas.join("\n")}`;
+    r.equipamiento === "asesoramiento" ? "Todavía no sé qué equipamiento, quiero que me asesoren." : "",
+    (r.origen && ORIGEN[r.origen]) || "",
+    frase((r.comentario ?? "").replace(/\s*\n+\s*/g, " ")),
+    c.email.trim() && `Mi mail es ${c.email.trim()}.`,
+  ].filter(Boolean);
+  return `${mensajeGracias(sel, destacado)}${partes.length ? `\n\n${partes.join(" ")}` : ""}`;
 }
 
 /** El mensaje que dejó armado el formulario (para el botón de /gracias y la barra de arriba). */

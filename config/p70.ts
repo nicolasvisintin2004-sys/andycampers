@@ -59,13 +59,13 @@ export const itemsEquipamiento: ItemEquipamiento[] = [
   { nombre: "Tercera luz de stop", precio: 82, desde: 1 },
 
   { nombre: "Heladera Dometic a medida", precio: 1560, desde: 2, foto: "heladera-dometic" },
-  { nombre: "Rack porta heladera con desplazamientos", precio: 280, desde: 2 },
+  { nombre: "Rack porta heladera con desplazamientos", precio: 280, desde: 2, foto: "rack-porta-heladera" },
   { nombre: "Baulera frontal de guardado", precio: 720, desde: 2, foto: "baulera-frontal" },
-  { nombre: "Porta equipajes", detalle: "Preparado para sujetar toldo y baño o poner bicicletas", precio: 520, desde: 2 },
-  { nombre: "Rueda de auxilio, cubierta y llanta", precio: 760, desde: 2 },
+  { nombre: "Porta equipajes", detalle: "Preparado para sujetar toldo y baño o poner bicicletas", precio: 520, desde: 2, foto: "porta-equipajes" },
+  { nombre: "Rueda de auxilio, cubierta y llanta", precio: 760, desde: 2, foto: "rueda-auxilio" },
   { nombre: "Cubiertas más grandes", detalle: "De 740 a 810 mm de diámetro", precio: 460, desde: 2, foto: "cubiertas" },
-  { nombre: "Embellecedor para llantas", detalle: "x2 unidades", precio: 95, desde: 2 },
-  { nombre: "Pie rebatible", detalle: "x2 unidades", precio: 180, desde: 2 },
+  { nombre: "Embellecedor para llantas", detalle: "x2 unidades", precio: 95, desde: 2, foto: "embellecedor" },
+  { nombre: "Pie rebatible", detalle: "x2 unidades", precio: 180, desde: 2, foto: "pie-rebatible" },
 
   { nombre: "Toldo 270 grados", precio: 680, desde: 3, foto: "toldo-270" },
   { nombre: "Luces LED en toldo", precio: 440, desde: 3, foto: "luces-led-toldo" },
@@ -74,9 +74,9 @@ export const itemsEquipamiento: ItemEquipamiento[] = [
   { nombre: "Duchador baulera con calefón de agua caliente", detalle: "Con porta garrafa", precio: 840, desde: 3, foto: "duchador" },
   { nombre: "Cocina baulera completa", detalle: "Con porta garrafa", precio: 720, desde: 3, foto: "cocina-baulera" },
   { nombre: "Techo panorámico con apertura y luz", detalle: "Le da amplitud, para ver las estrellas de noche", precio: 820, desde: 3, foto: "techo-panoramico" },
-  { nombre: "Freno de mano mecánico", precio: 1140, desde: 3 },
+  { nombre: "Freno de mano mecánico", precio: 1140, desde: 3, foto: "freno-de-mano" },
   { nombre: "Pava eléctrica", precio: 120, desde: 3, foto: "pava-electrica" },
-  { nombre: "Funda para el camper", precio: 420, desde: 3 },
+  { nombre: "Funda para el camper", precio: 420, desde: 3, foto: "funda" },
 ];
 
 /** Todo lo que trae el nivel. */
