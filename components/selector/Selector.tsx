@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   colores,
-  equipamientoDeSerie,
+  MEDIA_BASE,
   equipamientos,
   hexColor,
   incluidos,
@@ -411,12 +411,12 @@ function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; 
 }
 
 /**
- * El "cuadro combinado" de Andrés: arriba lo de serie en los tres modelos, después todo lo que trae el nivel elegido,
+ * El "cuadro combinado" de Andrés: todo lo que trae el nivel elegido (sin lo de serie en los tres modelos, Nico 23/12),
  * junto y sin nombrar a los otros (audios del 20/12: "si elijo Big Mac, no me digas hamburguesa clásica + pepino"), y
  * al final los opcionales, sueltos, sin los títulos Terra y Cima. Lo que trae lleva el tilde verde; lo que no, un
  * cuadradito para tildarlo y su precio. Así no se puede tildar algo que ya viene. Nico, 23/12: sin "(✓ viene de fábrica)"
- * al lado de "Incluye…", sin el nombre del modelo otra vez arriba de lo que trae (ya está arriba, en grande), un puntito
- * al lado de lo de serie y "Agregá más opcionales".
+ * al lado de "Incluye…", sin el nombre del modelo otra vez arriba de lo que trae (ya está arriba, en grande), "Agregá más
+ * opcionales" y una foto chica en cada opcional que la tenga.
  */
 function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[]; onTildar: (o: ItemEquipamiento) => void }) {
   const trae = incluidos(eq.n);
@@ -424,14 +424,10 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
   return (
     <div key={eq.n} className="fade-up">
       <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
-        Incluye {equipamientoDeSerie.length + trae.length} equipamientos
+        Incluye {trae.length} equipamientos
       </p>
-      <Grupo titulo="Equipamiento incluido de serie en los tres modelos" marca>
-        {equipamientoDeSerie.map((n, i) => (
-          <Incluido key={n} nombre={n} i={i} serie />
-        ))}
-      </Grupo>
-      <ul className="mt-4 border-t-2 border-forest" aria-label={`Lo que trae ${nombre(eq)}`}>
+      {/* Sin el grupo de lo de serie en los tres modelos (Nico, 23/12): arriba va directo lo que trae el modelo */}
+      <ul className="mt-2 border-t-2 border-forest" aria-label={`Lo que trae ${nombre(eq)}`}>
         {trae.map((o, i) => (
           <Incluido key={o.nombre} nombre={o.nombre} detalle={o.detalle} i={i} />
         ))}
@@ -459,6 +455,19 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
                     <span aria-hidden className={`mt-0.5 grid size-[1.1rem] shrink-0 place-items-center ${on ? "bg-forest text-white" : "bg-white ring-[1.5px] ring-ink/45"}`}>
                       {on && <IconCheck className="size-3.5" />}
                     </span>
+                    {/* Foto chica de cada opcional (Nico, 23/12), con medida fija: al cargar no corre la lista */}
+                    {o.foto && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`${MEDIA_BASE}/p70/opcionales/${o.foto}.webp`}
+                        alt=""
+                        width={160}
+                        height={160}
+                        loading="lazy"
+                        decoding="async"
+                        className="size-[3.25rem] shrink-0 object-cover ring-1 ring-ink/10"
+                      />
+                    )}
                     <span className={`flex-1 text-[0.95rem] leading-snug ${on ? "font-semibold" : ""}`}>
                       {o.nombre}
                       {o.detalle && <span className="block text-[0.82rem] font-normal text-stone">{o.detalle}</span>}
@@ -476,33 +485,10 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
   );
 }
 
-function Grupo({ titulo, sub, marca = false, children }: { titulo: string; sub?: string; marca?: boolean; children: React.ReactNode }) {
-  return (
-    <section className="mt-4" aria-label={titulo}>
-      <h3 className="flex items-baseline justify-between gap-2 border-b-2 border-forest pb-1">
-        <span className="font-cond text-[1.08rem] leading-tight font-semibold text-forest uppercase">
-          {/* El puntito de lo de serie (Nico, 23/12: "un garabato distinto" del tilde) */}
-          {marca && <span aria-hidden className="mr-2 inline-block size-[0.5em] -translate-y-[0.12em] rounded-full bg-forest" />}
-          {titulo}
-        </span>
-        {sub && <span className="shrink-0 font-cond text-[0.92rem] text-stone">{sub}</span>}
-      </h3>
-      <ul>{children}</ul>
-    </section>
-  );
-}
-
-/** Lo que trae el modelo lleva el tilde; lo de serie, el puntito (Nico, 23/12). */
-function Incluido({ nombre, detalle, i, serie = false }: { nombre: string; detalle?: string; i: number; serie?: boolean }) {
+function Incluido({ nombre, detalle, i }: { nombre: string; detalle?: string; i: number }) {
   return (
     <li className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
-      {serie ? (
-        <span aria-hidden className="mt-0.5 grid size-[1.1rem] shrink-0 place-items-center">
-          <span className="size-2 rounded-full bg-forest" />
-        </span>
-      ) : (
-        <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
-      )}
+      <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
       <span className="text-[0.95rem] leading-snug">
         {nombre}
         {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}
