@@ -104,6 +104,11 @@ export interface Equipamiento {
   nombre: Maybe<string>;
   /** Para las pestañas en mobile (8–10 caracteres). */
   nombreCorto: Maybe<string>;
+  /**
+   * Cómo se llama en el nombre grande del configurador, arriba del precio (en la compu y en el celu). Sin esto va el
+   * nombre. Nico, 23/12: "Versión Terra" solo en Terra y solo ahí; los botones, el resumen y los folletos siguen "Terra".
+   */
+  titulo?: string;
   /** Precio final de este nivel, en USD (va arriba del panel, no "desde"). */
   precio: Maybe<number>;
   /** Una línea debajo del precio. No va a haber (Nico, 23/12): si algún día llega, se carga acá y aparece sola. */
@@ -131,6 +136,7 @@ export const equipamientos: Equipamiento[] = [
     n: 2,
     nombre: "Terra",
     nombreCorto: "Terra",
+    titulo: "Versión Terra",
     precio: precioNivel(2),
     stats: null,
   },

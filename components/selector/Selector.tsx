@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import {
   colores,
   MEDIA_BASE,
+  equipamientoDeSerie,
   equipamientos,
   hexColor,
   incluidos,
@@ -49,6 +50,8 @@ const usd = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 /** Precio con el formato de los flyers: "U$D 16.500.-". */
 export const precioFlyer = (n: number) => `U$D ${usd.format(n)}.-`;
 const nombre = (e: Equipamiento) => (isPending(e.nombre) ? nombreEq(e.n) : e.nombre);
+/** El nombre grande de arriba del precio: "Versión Terra" en Terra (Nico, 23/12); en los otros, el nombre. */
+const titulo = (e: Equipamiento) => e.titulo ?? nombre(e);
 /**
  * "Elegí tu P70" (antes "Armá tu P70"): el camper girando en un estudio claro (como los renders de los
  * flyers), los 3 niveles pegados abajo del camper y los colores debajo.
@@ -200,7 +203,7 @@ export function Selector() {
           <p className="titulo-cond mt-2 hidden text-[1.3rem] text-stone lg:block">({equipamientos.length} niveles de equipamiento)</p>
           {/* Mobile: el nivel y su precio arriba, cerca del camper (pedido de Andrés: que se vea siempre) */}
           <p key={eq.n} className="fade-up mt-3 flex flex-col items-start gap-1 lg:hidden" aria-live="polite">
-            <span className="font-cond text-[1.3rem] leading-none font-semibold text-forest uppercase">{nombre(eq)}</span>
+            <span className="font-cond text-[1.3rem] leading-none font-semibold text-forest uppercase">{titulo(eq)}</span>
             {isPending(eq.precio) ? (
               <Missing label={eq.precio} compact short="precio" />
             ) : (
@@ -385,7 +388,7 @@ const renglon = (i: number) => (i % 2 ? "bg-[#d9d9d9]" : "bg-white");
 function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null; soloNivel?: boolean }) {
   return (
     <div key={eq.n} className="fade-up">
-      <p className="font-cond text-[2.6rem] leading-none font-semibold text-forest uppercase">{nombre(eq)}</p>
+      <p className="font-cond text-[2.6rem] leading-none font-semibold text-forest uppercase">{titulo(eq)}</p>
       <div className="mt-2">
         {isPending(eq.precio) ? (
           <Missing label={eq.precio} compact short="precio" />
@@ -411,8 +414,8 @@ function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; 
 }
 
 /**
- * El "cuadro combinado" de Andrés: todo lo que trae el nivel elegido (sin lo de serie en los tres modelos, Nico 23/12),
- * junto y sin nombrar a los otros (audios del 20/12: "si elijo Big Mac, no me digas hamburguesa clásica + pepino"), y
+ * El "cuadro combinado" de Andrés: arriba lo de serie en los tres modelos (con el puntito y sin título, Nico 23/12), después
+ * todo lo que trae el nivel elegido, junto y sin nombrar a los otros (audios del 20/12: "si elijo Big Mac, no me digas hamburguesa clásica + pepino"), y
  * al final los opcionales, sueltos, sin los títulos Terra y Cima. Lo que trae lleva el tilde verde; lo que no, un
  * cuadradito para tildarlo y su precio. Así no se puede tildar algo que ya viene. Nico, 23/12: sin "(✓ viene de fábrica)"
  * al lado de "Incluye…", sin el nombre del modelo otra vez arriba de lo que trae (ya está arriba, en grande), "Agregá más
@@ -424,12 +427,16 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
   return (
     <div key={eq.n} className="fade-up">
       <p className="font-cond text-[1.15rem] font-semibold text-forest uppercase lg:text-[1.1rem]">
-        Incluye {trae.length} equipamientos
+        Incluye {equipamientoDeSerie.length + trae.length} equipamientos
       </p>
-      {/* Sin el grupo de lo de serie en los tres modelos (Nico, 23/12): arriba va directo lo que trae el modelo */}
+      {/* Nico, 23/12: lo de serie vuelve arriba, sin el título "Equipamiento incluido de serie…" (solo había que sacar
+          el título), con el puntito; después lo que trae el modelo, con el tilde. Todo en la misma lista. */}
       <ul className="mt-2 border-t-2 border-forest" aria-label={`Lo que trae ${nombre(eq)}`}>
+        {equipamientoDeSerie.map((n, i) => (
+          <Incluido key={n} nombre={n} i={i} serie />
+        ))}
         {trae.map((o, i) => (
-          <Incluido key={o.nombre} nombre={o.nombre} detalle={o.detalle} i={i} />
+          <Incluido key={o.nombre} nombre={o.nombre} detalle={o.detalle} i={equipamientoDeSerie.length + i} />
         ))}
       </ul>
       {opcionales.length > 0 && (
@@ -485,10 +492,17 @@ function Lista({ eq, elegidos, onTildar }: { eq: Equipamiento; elegidos: string[
   );
 }
 
-function Incluido({ nombre, detalle, i }: { nombre: string; detalle?: string; i: number }) {
+/** Lo que trae el modelo lleva el tilde; lo de serie, el puntito (Nico, 23/12). */
+function Incluido({ nombre, detalle, i, serie = false }: { nombre: string; detalle?: string; i: number; serie?: boolean }) {
   return (
     <li className={`flex items-start gap-2.5 px-2.5 py-1.5 ${renglon(i)}`}>
-      <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
+      {serie ? (
+        <span aria-hidden className="mt-0.5 grid size-[1.1rem] shrink-0 place-items-center">
+          <span className="size-2 rounded-full bg-forest" />
+        </span>
+      ) : (
+        <IconCheck className="mt-0.5 size-[1.1rem] shrink-0 text-forest" />
+      )}
       <span className="text-[0.95rem] leading-snug">
         {nombre}
         {detalle && <span className="block text-[0.82rem] text-stone">{detalle}</span>}
