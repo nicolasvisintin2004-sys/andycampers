@@ -325,7 +325,7 @@ function QuoteFormInner() {
             {esContacto && (
               <form onSubmit={enviar} noValidate>
                 <Titulo heading={heading}>¡Último paso! Tus datos</Titulo>
-                <p className="mt-3 text-stone">Andy te responde por WhatsApp con la cotización de tu P70.</p>
+                <p className="mt-3 text-stone">Te responderemos por WhatsApp con la cotización de tu P70.</p>
 
                 <div className="mt-8 grid gap-5 sm:grid-cols-2">
                   <Campo id="nombre" label="Nombre" error={errores.nombre} className="sm:col-span-2">
