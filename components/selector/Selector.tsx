@@ -52,7 +52,7 @@ export const precioFlyer = (n: number) => `U$D ${usd.format(n)}.-`;
 const nombre = (e: Equipamiento) => (isPending(e.nombre) ? nombreEq(e.n) : e.nombre);
 /**
  * En el configurador, donde el nivel aparece solo, va "P70 versión Rumbo / Terra / Cima" (audio de Andrés del 23/12; Nico:
- * solo en el configurador). Los botones siguen con el nombre solo, con "Versiones" al lado; los folletos, la comparación,
+ * solo en el configurador). Los botones siguen con el nombre solo; los folletos, la comparación,
  * la página de gracias y los mensajes de WhatsApp quedan como estaban.
  */
 const titulo = (e: Equipamiento) => `P70 versión ${nombre(e)}`;
@@ -373,19 +373,15 @@ export function Selector() {
 
 function Niveles({ active, onPick, onPrime }: { active: number; onPick: (n: number) => void; onPrime: (n: number) => void }) {
   return (
-    <div className="relative z-10 mx-auto w-full max-w-[36rem] px-5 pt-1 sm:px-6 lg:px-3">
-      {/* "Versiones" arriba de los botones (audio de Andrés del 23/12), sin la línea de "Elegí tu color" (Nico, 24/12). Va
-          arriba y no al costado: en la compu de 1024 no hay lugar a la izquierda, y así los botones siguen centrados con el camper. */}
-      <span id="nivel-label" className="mb-1.5 inline-block font-cond text-[0.95rem] font-semibold whitespace-nowrap uppercase">
-        Versiones
-      </span>
-      <div
-        role="radiogroup"
-        aria-labelledby="nivel-label"
-        data-group="eq"
-        className="grid gap-2"
-        style={{ gridTemplateColumns: `repeat(${equipamientos.length}, minmax(0, 1fr))` }}
-      >
+    // Sin la palabra "Versiones" arriba (se puso el 23/12 por un audio de Andrés y Nico la sacó el 24/12): queda solo para
+    // los lectores de pantalla.
+    <div
+      role="radiogroup"
+      aria-label="Versiones"
+      data-group="eq"
+      className="relative z-10 mx-auto grid w-full max-w-[36rem] gap-2 px-5 pt-1 sm:px-6 lg:px-3"
+      style={{ gridTemplateColumns: `repeat(${equipamientos.length}, minmax(0, 1fr))` }}
+    >
       {equipamientos.map((e) => {
         const on = e.n === active;
         return (
@@ -407,7 +403,6 @@ function Niveles({ active, onPick, onPrime }: { active: number; onPick: (n: numb
           </button>
         );
       })}
-      </div>
     </div>
   );
 }
