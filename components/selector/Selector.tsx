@@ -57,6 +57,23 @@ const nombre = (e: Equipamiento) => (isPending(e.nombre) ? nombreEq(e.n) : e.nom
  */
 const titulo = (e: Equipamiento) => `P70 versión ${nombre(e)}`;
 /**
+ * El nombre del nivel en el configurador, con "versión" fino, con la letra del precio (Nico, 24/12). `conP70`: el P70
+ * adelante (botón "Ver qué incluye" y barra de abajo). Sin él va solo "versión Terra" (debajo de "Elegí tu P70", en la
+ * compu y en la hoja), y ahí `chico` achica "versión".
+ */
+function Version({ eq, conP70 = false, chico = false }: { eq: Equipamiento; conP70?: boolean; chico?: boolean }) {
+  return (
+    <>
+      {conP70 && (
+        <>
+          <ConP70 texto="P70" />{" "}
+        </>
+      )}
+      <span className={`font-light ${chico ? "text-[0.8em]" : ""}`}>versión</span> {nombre(eq)}
+    </>
+  );
+}
+/**
  * "Elegí tu P70" (antes "Armá tu P70"): el camper girando en un estudio claro (como los renders de los
  * flyers), los 3 niveles pegados abajo del camper y los colores debajo.
  * Pocas palabras: el nombre del nivel, su precio y lo que incluye.
@@ -208,7 +225,7 @@ export function Selector() {
           {/* Mobile: el nivel y su precio arriba, cerca del camper (pedido de Andrés: que se vea siempre) */}
           <p key={eq.n} className="fade-up mt-3 flex flex-col items-start gap-1 lg:hidden" aria-live="polite">
             <span className="font-cond text-[1.3rem] leading-none font-semibold text-forest uppercase">
-              <ConP70 texto={titulo(eq)} />
+              <Version eq={eq} chico />
             </span>
             {isPending(eq.precio) ? (
               <Missing label={eq.precio} compact short="precio" />
@@ -268,14 +285,19 @@ export function Selector() {
             aria-haspopup="dialog"
             className="group corte-ini mx-4 mt-4 flex min-h-12 bg-forest p-[2px] active:scale-[0.98] sm:mx-6 lg:hidden"
           >
-            {/* Con lo que el nivel no trae, el mismo botón abre también los opcionales (Andrés, 16/12) */}
-            <span className="corte-ini inline-flex w-full items-center justify-center gap-2 bg-white/90 px-4 py-1.5 text-center leading-tight font-semibold text-forest transition-colors group-hover:bg-white">
+            {/* Con lo que el nivel no trae, el mismo botón abre también los opcionales (Andrés, 16/12).
+                En dos renglones: "Ver qué incluye P70 versión Terra" arriba y "y sumar opcionales" abajo (Nico, 24/12). Para que
+                el de arriba entre entero: debajo de 375 px un poco menos de margen, y debajo de 360 la letra un poco más chica.
+                Si en algún celu igual no entrara, pasa a tres renglones (no se corta). */}
+            <span className="corte-ini inline-flex w-full items-center justify-center gap-2 bg-white/90 px-4 py-1.5 text-center leading-tight font-semibold text-forest transition-colors group-hover:bg-white max-[375px]:px-3 max-[360px]:text-[4.2vw]">
               <span>
-                Ver qué incluye{" "}
-                <span className="uppercase">
-                  <ConP70 texto={titulo(eq)} />
+                <span className="block">
+                  Ver qué incluye{" "}
+                  <span className="uppercase">
+                    <Version eq={eq} conP70 />
+                  </span>
                 </span>
-                {eq.n < equipamientos.length && " y sumá opcionales"}
+                {eq.n < equipamientos.length && <span className="block">y sumar opcionales</span>}
               </span>
               <IconChevron className="size-4 shrink-0 rotate-180" />
             </span>
@@ -352,9 +374,9 @@ export function Selector() {
 function Niveles({ active, onPick, onPrime }: { active: number; onPick: (n: number) => void; onPrime: (n: number) => void }) {
   return (
     <div className="relative z-10 mx-auto w-full max-w-[36rem] px-5 pt-1 sm:px-6 lg:px-3">
-      {/* "Versiones" arriba de los botones, con la misma pestaña que "Elegí tu color" (audio de Andrés del 23/12). Va arriba
-          y no al costado: en la compu de 1024 no hay lugar a la izquierda, y así los botones siguen centrados con el camper. */}
-      <span id="nivel-label" className="pestana mb-1.5 inline-block font-cond text-[0.95rem] font-semibold whitespace-nowrap uppercase">
+      {/* "Versiones" arriba de los botones (audio de Andrés del 23/12), sin la línea de "Elegí tu color" (Nico, 24/12). Va
+          arriba y no al costado: en la compu de 1024 no hay lugar a la izquierda, y así los botones siguen centrados con el camper. */}
+      <span id="nivel-label" className="mb-1.5 inline-block font-cond text-[0.95rem] font-semibold whitespace-nowrap uppercase">
         Versiones
       </span>
       <div
@@ -404,9 +426,10 @@ const renglon = (i: number) => (i % 2 ? "bg-[#d9d9d9]" : "bg-white");
 function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null; soloNivel?: boolean }) {
   return (
     <div key={eq.n} className="fade-up">
-      {/* Más chico que antes (2,6rem): "P70 VERSIÓN RUMBO" entra en un renglón en los 350 px de la compu y en la hoja del celu */}
+      {/* "versión Terra" sin el P70, con "versión" más chico y fino (Nico, 24/12). Entra en un renglón en los 350 px de la
+          compu y en la hoja del celu */}
       <p className="font-cond text-[min(2.3rem,9.6vw)] leading-none font-semibold whitespace-nowrap text-forest uppercase">
-        <ConP70 texto={titulo(eq)} />
+        <Version eq={eq} chico />
       </p>
       <div className="mt-2">
         {isPending(eq.precio) ? (
@@ -538,7 +561,7 @@ function Resumen({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipami
     // primero, la barra de la hoja cambiaría de alto (en el iPhone eso dejaba la fila mal pintada, 17/12).
     <p className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 whitespace-nowrap">
       <span className="font-cond text-[min(1.25rem,5.3vw)] leading-none font-semibold uppercase">
-        <ConP70 texto={titulo(eq)} />
+        <Version eq={eq} conP70 />
       </span>
       {isPending(eq.precio) ? (
         <Missing label={eq.precio} compact short="precio" />
