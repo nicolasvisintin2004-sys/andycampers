@@ -50,8 +50,12 @@ const usd = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 /** Precio con el formato de los flyers: "U$D 16.500.-". */
 export const precioFlyer = (n: number) => `U$D ${usd.format(n)}.-`;
 const nombre = (e: Equipamiento) => (isPending(e.nombre) ? nombreEq(e.n) : e.nombre);
-/** El nombre grande de arriba del precio: "Versión Terra" en Terra (Nico, 23/12); en los otros, el nombre. */
-const titulo = (e: Equipamiento) => e.titulo ?? nombre(e);
+/**
+ * En el configurador, donde el nivel aparece solo, va "P70 versión Rumbo / Terra / Cima" (audio de Andrés del 23/12; Nico:
+ * solo en el configurador). Los botones siguen con el nombre solo, con "Versiones" al lado; los folletos, la comparación,
+ * la página de gracias y los mensajes de WhatsApp quedan como estaban.
+ */
+const titulo = (e: Equipamiento) => `P70 versión ${nombre(e)}`;
 /**
  * "Elegí tu P70" (antes "Armá tu P70"): el camper girando en un estudio claro (como los renders de los
  * flyers), los 3 niveles pegados abajo del camper y los colores debajo.
@@ -203,7 +207,9 @@ export function Selector() {
           <p className="titulo-cond mt-2 hidden text-[1.3rem] text-stone lg:block">({equipamientos.length} niveles de equipamiento)</p>
           {/* Mobile: el nivel y su precio arriba, cerca del camper (pedido de Andrés: que se vea siempre) */}
           <p key={eq.n} className="fade-up mt-3 flex flex-col items-start gap-1 lg:hidden" aria-live="polite">
-            <span className="font-cond text-[1.3rem] leading-none font-semibold text-forest uppercase">{titulo(eq)}</span>
+            <span className="font-cond text-[1.3rem] leading-none font-semibold text-forest uppercase">
+              <ConP70 texto={titulo(eq)} />
+            </span>
             {isPending(eq.precio) ? (
               <Missing label={eq.precio} compact short="precio" />
             ) : (
@@ -265,7 +271,10 @@ export function Selector() {
             {/* Con lo que el nivel no trae, el mismo botón abre también los opcionales (Andrés, 16/12) */}
             <span className="corte-ini inline-flex w-full items-center justify-center gap-2 bg-white/90 px-4 py-1.5 text-center leading-tight font-semibold text-forest transition-colors group-hover:bg-white">
               <span>
-                Ver qué incluye <span className="uppercase">{nombre(eq)}</span>
+                Ver qué incluye{" "}
+                <span className="uppercase">
+                  <ConP70 texto={titulo(eq)} />
+                </span>
                 {eq.n < equipamientos.length && " y sumá opcionales"}
               </span>
               <IconChevron className="size-4 shrink-0 rotate-180" />
@@ -342,13 +351,19 @@ export function Selector() {
 
 function Niveles({ active, onPick, onPrime }: { active: number; onPick: (n: number) => void; onPrime: (n: number) => void }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Nivel de equipamiento"
-      data-group="eq"
-      className="relative z-10 mx-auto grid w-full max-w-[36rem] gap-2 px-5 pt-1 sm:px-6 lg:px-3"
-      style={{ gridTemplateColumns: `repeat(${equipamientos.length}, minmax(0, 1fr))` }}
-    >
+    <div className="relative z-10 mx-auto w-full max-w-[36rem] px-5 pt-1 sm:px-6 lg:px-3">
+      {/* "Versiones" arriba de los botones, con la misma pestaña que "Elegí tu color" (audio de Andrés del 23/12). Va arriba
+          y no al costado: en la compu de 1024 no hay lugar a la izquierda, y así los botones siguen centrados con el camper. */}
+      <span id="nivel-label" className="pestana mb-1.5 inline-block font-cond text-[0.95rem] font-semibold whitespace-nowrap uppercase">
+        Versiones
+      </span>
+      <div
+        role="radiogroup"
+        aria-labelledby="nivel-label"
+        data-group="eq"
+        className="grid gap-2"
+        style={{ gridTemplateColumns: `repeat(${equipamientos.length}, minmax(0, 1fr))` }}
+      >
       {equipamientos.map((e) => {
         const on = e.n === active;
         return (
@@ -370,6 +385,7 @@ function Niveles({ active, onPick, onPrime }: { active: number; onPick: (n: numb
           </button>
         );
       })}
+      </div>
     </div>
   );
 }
@@ -388,7 +404,10 @@ const renglon = (i: number) => (i % 2 ? "bg-[#d9d9d9]" : "bg-white");
 function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null; soloNivel?: boolean }) {
   return (
     <div key={eq.n} className="fade-up">
-      <p className="font-cond text-[2.6rem] leading-none font-semibold text-forest uppercase">{titulo(eq)}</p>
+      {/* Más chico que antes (2,6rem): "P70 VERSIÓN RUMBO" entra en un renglón en los 350 px de la compu y en la hoja del celu */}
+      <p className="font-cond text-[min(2.3rem,9.6vw)] leading-none font-semibold whitespace-nowrap text-forest uppercase">
+        <ConP70 texto={titulo(eq)} />
+      </p>
       <div className="mt-2">
         {isPending(eq.precio) ? (
           <Missing label={eq.precio} compact short="precio" />
@@ -397,7 +416,7 @@ function Cabecera({ eq, extras, total, soloNivel = false }: { eq: Equipamiento; 
             <p className="tabular font-cond text-[1.65rem] leading-none font-light">{precioFlyer(soloNivel ? eq.precio : (total ?? eq.precio))}</p>
             {!soloNivel && extras.length > 0 && (
               <p className="tabular mt-1 text-[0.9rem] text-stone">
-                {nombre(eq)} {precioFlyer(eq.precio)} + {opcionalesTxt(extras.length)}
+                {titulo(eq)} {precioFlyer(eq.precio)} + {opcionalesTxt(extras.length)}
               </p>
             )}
           </>
@@ -511,20 +530,22 @@ function Incluido({ nombre, detalle, i, serie = false }: { nombre: string; detal
   );
 }
 
-/** "Rumbo + 2 opcionales · U$D 27.453.-": va en la barra de abajo del celu y en la hoja. */
+/** "P70 versión Rumbo   U$D 27.453.-" y abajo "+ 2 opcionales": va en la barra de abajo del celu y en la hoja. */
 function Resumen({ eq, extras, total }: { eq: Equipamiento; extras: ItemEquipamiento[]; total: number | null }) {
   return (
-    // En un renglón siempre (hasta en 320 px): si pasara a dos, la barra de la hoja cambiaría de alto al tildar
-    <p className="flex max-w-full items-center gap-2 whitespace-nowrap">
+    // Dos renglones (Nico, 24/12, opción A): con "P70 versión…" ya no entraban los opcionales y el precio en uno solo
+    // (en 320 px se cortaba el precio). El de abajo está siempre, aunque no haya opcionales: si apareciera al tildar el
+    // primero, la barra de la hoja cambiaría de alto (en el iPhone eso dejaba la fila mal pintada, 17/12).
+    <p className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 whitespace-nowrap">
       <span className="font-cond text-[min(1.25rem,5.3vw)] leading-none font-semibold uppercase">
-        {nombre(eq)}
-        {extras.length > 0 && ` + ${opcionalesTxt(extras.length)}`}
+        <ConP70 texto={titulo(eq)} />
       </span>
       {isPending(eq.precio) ? (
         <Missing label={eq.precio} compact short="precio" />
       ) : (
         <span className={`tabular font-cond text-[min(1.25rem,5.3vw)] leading-none ${extras.length ? "font-semibold" : "font-light"}`}>{precioFlyer(total ?? eq.precio)}</span>
       )}
+      <span className="col-span-2 block h-[1em] text-[0.82rem] leading-none text-stone">{extras.length > 0 && `+ ${opcionalesTxt(extras.length)}`}</span>
     </p>
   );
 }
