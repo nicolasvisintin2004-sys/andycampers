@@ -554,29 +554,53 @@ function Vehiculo({
   onChange: (v: Partial<NonNullable<Respuestas["vehiculo"]>>) => void;
   onNext: () => void;
 }) {
+  // "Siguiente" siempre activo (Andrés, 25/12): un cliente completó marca, modelo y año sin tocar Camioneta / SUV / Auto,
+  // y con el botón gris creyó que la página no lo dejaba avanzar. Ahora, si falta el tipo, la pantalla sube hasta esos
+  // botones, se marcan en rojo y arriba aparece el aviso. El tipo sigue siendo obligatorio.
+  const [falta, setFalta] = useState(false);
+  const tipos = useRef<HTMLDivElement>(null);
+  const avisar = falta && !value.tipo;
+  const siguiente = () => {
+    if (value.tipo) return onNext();
+    setFalta(true);
+    const caja = tipos.current;
+    if (!caja) return;
+    // El foco pasa al primer botón: en el celu así se cierra el teclado, que tapaba los botones.
+    caja.querySelector<HTMLButtonElement>('[role="radio"]')?.focus({ preventScroll: true });
+    window.scrollTo({ top: window.scrollY + caja.getBoundingClientRect().top - window.innerHeight * 0.25 });
+  };
   return (
     <div>
       <Titulo heading={heading} id="q-vehiculo">
         {titulo}
       </Titulo>
       <p className="mt-3 text-stone">{ayuda}</p>
-      <div role="radiogroup" aria-label="Tipo de vehículo" className="mt-7 grid grid-cols-3 gap-2.5">
-        {tiposVehiculo.map((t) => {
-          const on = value.tipo === t.id;
-          return (
-            <m.button
-              key={t.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => onChange({ tipo: t.id })}
-              className={`min-h-16 border-2 px-2 text-[1.02rem] font-semibold transition-colors sm:text-lg ${on ? "border-forest bg-forest text-white" : "border-ink/15 bg-white/70 hover:border-ink/60"}`}
-            >
-              {t.label}
-            </m.button>
-          );
-        })}
+      <div ref={tipos} className="mt-7">
+        {avisar && (
+          <p id="e-tipo" role="alert" className="mb-3 border-l-4 border-falta bg-falta/10 px-4 py-3 font-medium">
+            Elegí si es camioneta, SUV o auto
+          </p>
+        )}
+        <div role="radiogroup" aria-label="Tipo de vehículo" aria-describedby={avisar ? "e-tipo" : undefined} className="grid grid-cols-3 gap-2.5">
+          {tiposVehiculo.map((t) => {
+            const on = value.tipo === t.id;
+            return (
+              <m.button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => onChange({ tipo: t.id })}
+                className={`min-h-16 border-2 px-2 text-[1.02rem] font-semibold transition-colors sm:text-lg ${
+                  on ? "border-forest bg-forest text-white" : avisar ? "border-falta bg-white/70 hover:border-ink/60" : "border-ink/15 bg-white/70 hover:border-ink/60"
+                }`}
+              >
+                {t.label}
+              </m.button>
+            );
+          })}
+        </div>
       </div>
       {value.tipo && value.tipo !== "camioneta" && (
         <p className="mt-4 border-l-4 border-forest bg-forest/10 px-4 py-3 font-medium text-forest-deep" aria-live="polite">
@@ -604,13 +628,12 @@ function Vehiculo({
       </div>
       <button
         type="button"
-        disabled={!value.tipo}
-        onClick={onNext}
-        className="mt-7 inline-flex min-h-14 items-center gap-3 bg-forest px-6 text-lg font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-40"
+        onClick={siguiente}
+        className="mt-7 inline-flex min-h-14 items-center gap-3 bg-forest px-6 text-lg font-semibold text-white transition-colors hover:bg-forest-deep"
       >
         Siguiente <IconArrow className="size-5" />
       </button>
-      {!value.tipo && <p className="mt-3 text-sm text-stone">Elegí el tipo de vehículo para seguir.</p>}
+      {!value.tipo && !avisar && <p className="mt-3 text-sm text-stone">Elegí el tipo de vehículo para seguir.</p>}
     </div>
   );
 }
