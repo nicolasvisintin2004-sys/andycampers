@@ -10,7 +10,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const base = (over = {}) => ({
   respuestas: {
     aventurero: "extremo",
-    viaje: "offroad",
+    viaje: "deportes",
     etapa: "activo",
     inversion: "disponible",
     plazo: "proximamente",

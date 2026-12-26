@@ -50,18 +50,18 @@ export const preguntas: PreguntaCotizador[] = [
     opciones: [
       { id: "relajado", label: "Relajado", detalle: "Ruta asfaltada y camping con servicios" },
       { id: "aventurero", label: "Aventurero", detalle: "Me animo al ripio y a lugares tranquilos" },
-      { id: "extremo", label: "Extremo, off-road, 4x4", detalle: "Busco lugares donde casi no llega nadie" },
+      { id: "extremo", label: "Extremo, off-road, 4x4", detalle: "Busco lugares adonde casi nadie llega" },
     ],
   },
   {
     id: "viaje",
     tipo: "opciones",
     titulo: "¿Para qué tipo de viajes estás pensando usarlo?",
+    // Andrés (25/12): estas tres y en este orden; salió "Off-road, aventura, pesca, caza".
     opciones: [
-      { id: "escapadas", label: "Escapada de fin de semana" },
+      { id: "deportes", label: "Deportes extremos" },
+      { id: "escapadas", label: "Escapadas de fin de semana" },
       { id: "largos", label: "Viajes largos" },
-      { id: "deportes", label: "Deportes / kitesurf" },
-      { id: "offroad", label: "Off-road, aventura, pesca, caza" },
     ],
   },
   {
@@ -138,6 +138,13 @@ export const tiposVehiculo = [
 ] as const;
 
 export type TipoVehiculo = (typeof tiposVehiculo)[number]["id"];
+
+/** Años que acepta el campo "Año" del vehículo. Los usan el formulario y el servidor (lib/lead-schema.ts). */
+export const anioMinimo = 1950;
+export const anioMaximo = () => new Date().getFullYear() + 1;
+/** Vacío vale (el año no es obligatorio); si no, 4 números entre anioMinimo y anioMaximo. */
+export const anioValido = (anio?: string) =>
+  !anio || (/^\d{4}$/.test(anio) && Number(anio) >= anioMinimo && Number(anio) <= anioMaximo());
 
 /** Nota amable cuando el vehículo no es camioneta (no resta puntos). */
 export const notaNoCamioneta = "El P70 está pensado para camionetas; Andy te asesora.";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { preguntas, provincias, tiposVehiculo } from "@/config/quote-questions";
+import { anioMaximo, anioMinimo, preguntas, provincias, tiposVehiculo } from "@/config/quote-questions";
 import { colores, equipamientos } from "@/config/p70";
 
 /** IDs válidos por pregunta, sacados de config/quote-questions.ts. */
@@ -9,7 +9,6 @@ const opcionesDe = (id: string) => {
   return p.opciones.map((o) => o.id) as [string, ...string[]];
 };
 
-const anioActual = new Date().getFullYear();
 const texto = (max: number) => z.string().trim().max(max);
 
 /** Lo que manda el navegador. El puntaje NO viaja: lo calcula el servidor. */
@@ -28,7 +27,14 @@ export const leadSchema = z.object({
       marca: texto(60).optional().default(""),
       modelo: texto(60).optional().default(""),
       anio: z
-        .union([z.literal(""), z.coerce.number().int().min(1950).max(anioActual + 1)])
+        .union([
+          z.literal(""),
+          z.coerce
+            .number()
+            .int()
+            .min(anioMinimo, "Revisá el año del vehículo")
+            .max(anioMaximo(), "Revisá el año del vehículo"),
+        ])
         .optional()
         .default(""),
     }),

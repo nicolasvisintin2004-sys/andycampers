@@ -6,7 +6,18 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionProvider } from "@/components/providers/Motion";
-import { notaNoCamioneta, preguntas, provincias, tiposVehiculo, type IdOpciones, type PreguntaOpciones, type TipoVehiculo } from "@/config/quote-questions";
+import {
+  anioMaximo,
+  anioMinimo,
+  anioValido,
+  notaNoCamioneta,
+  preguntas,
+  provincias,
+  tiposVehiculo,
+  type IdOpciones,
+  type PreguntaOpciones,
+  type TipoVehiculo,
+} from "@/config/quote-questions";
 import { track } from "@/lib/analytics";
 import { setSeleccion, useSeleccion } from "@/lib/selection";
 import { IconArrow, IconCheck } from "@/components/ui/Icons";
@@ -167,8 +178,15 @@ function QuoteFormInner() {
       return;
     }
 
-    // Preguntas obligatorias sin responder (por ejemplo, si se saltearon con el botón atrás).
-    const faltante = preguntas.findIndex((p) => (p.tipo === "opciones" ? !s.respuestas[p.id] : p.tipo === "vehiculo" ? !s.respuestas.vehiculo?.tipo : false));
+    // Preguntas obligatorias sin responder (por ejemplo, si se saltearon con el botón atrás), con una opción que ya no
+    // existe (guardada antes de un cambio de textos) o con el año del vehículo mal.
+    const faltante = preguntas.findIndex((p) =>
+      p.tipo === "opciones"
+        ? !p.opciones.some((o) => o.id === s.respuestas[p.id])
+        : p.tipo === "vehiculo"
+          ? !s.respuestas.vehiculo?.tipo || !anioValido(s.respuestas.vehiculo?.anio)
+          : false,
+    );
     if (faltante >= 0) return go(faltante);
 
     setEnviando(true);
@@ -557,17 +575,34 @@ function Vehiculo({
   // "Siguiente" siempre activo (Andrés, 25/12): un cliente completó marca, modelo y año sin tocar Camioneta / SUV / Auto,
   // y con el botón gris creyó que la página no lo dejaba avanzar. Ahora, si falta el tipo, la pantalla sube hasta esos
   // botones, se marcan en rojo y arriba aparece el aviso. El tipo sigue siendo obligatorio.
+  // El año (25/12): con "15" o "98" el paso dejaba seguir y el error salía recién al tocar Enviar, en inglés. Ahora
+  // "Siguiente" lo revisa y avisa abajo de los campos; el aviso se va al tocar el año. Si al llegar a este paso el año
+  // ya está mal (lo guardó antes de este cambio), el aviso aparece de entrada.
   const [falta, setFalta] = useState(false);
+  const [revisarAnio, setRevisarAnio] = useState(() => !anioValido(value.anio));
   const tipos = useRef<HTMLDivElement>(null);
+  const anio = useRef<HTMLInputElement>(null);
   const avisar = falta && !value.tipo;
+  const avisarAnio = revisarAnio && !anioValido(value.anio);
+  const textoAnio =
+    (value.anio ?? "").length < 4 ? "Poné el año con los 4 números (ej. 2015)" : `Revisá el año: tiene que ser de ${anioMinimo} a ${anioMaximo()}`;
+  const subir = (el: HTMLElement) => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.25 });
   const siguiente = () => {
-    if (value.tipo) return onNext();
-    setFalta(true);
+    const anioOk = anioValido(value.anio);
+    if (value.tipo && anioOk) return onNext();
+    if (!anioOk) setRevisarAnio(true);
     const caja = tipos.current;
-    if (!caja) return;
-    // El foco pasa al primer botón: en el celu así se cierra el teclado, que tapaba los botones.
-    caja.querySelector<HTMLButtonElement>('[role="radio"]')?.focus({ preventScroll: true });
-    window.scrollTo({ top: window.scrollY + caja.getBoundingClientRect().top - window.innerHeight * 0.25 });
+    if (!value.tipo) {
+      setFalta(true);
+      if (!caja) return;
+      // El foco pasa al primer botón: en el celu así se cierra el teclado, que tapaba los botones.
+      caja.querySelector<HTMLButtonElement>('[role="radio"]')?.focus({ preventScroll: true });
+      return subir(caja);
+    }
+    // Solo falla el año: el foco va al campo (en el celu se abre el teclado numérico para corregirlo).
+    if (!anio.current) return;
+    subir(anio.current);
+    anio.current.focus({ preventScroll: true });
   };
   return (
     <div>
@@ -616,16 +651,27 @@ function Vehiculo({
         </Campo>
         <Campo id="anio" label="Año">
           <input
+            ref={anio}
             id="f-anio"
             inputMode="numeric"
             maxLength={4}
             value={value.anio ?? ""}
-            onChange={(e) => onChange({ anio: e.target.value.replace(/\D/g, "") })}
+            onChange={(e) => {
+              setRevisarAnio(false);
+              onChange({ anio: e.target.value.replace(/\D/g, "") });
+            }}
             placeholder="2022"
             autoComplete="off"
+            aria-invalid={avisarAnio || undefined}
+            aria-describedby={avisarAnio ? "e-anio" : undefined}
           />
         </Campo>
       </div>
+      {avisarAnio && (
+        <p id="e-anio" role="alert" className="mt-4 border-l-4 border-falta bg-falta/10 px-4 py-3 font-medium">
+          {textoAnio}
+        </p>
+      )}
       <button
         type="button"
         onClick={siguiente}

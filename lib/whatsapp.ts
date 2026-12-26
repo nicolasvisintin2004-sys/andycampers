@@ -72,8 +72,7 @@ const AVENTURERO: Record<string, string> = { relajado: "relajado", aventurero: "
 const VIAJE: Record<string, string> = {
   escapadas: "escapadas de fin de semana",
   largos: "viajes largos",
-  deportes: "deportes / kitesurf",
-  offroad: "off-road, aventura, pesca y caza",
+  deportes: "deportes extremos",
 };
 const PLAZO: Record<string, string> = {
   proximamente: "Lo quiero comprar próximamente.",
